@@ -16,4 +16,4 @@ El objetivo es desarrollar modelos de clasificación para predecir la cancelaci�
 | **Semana 6** | Naia, Cuní i Mendieta | Hacer "Ensamble Stacking" |
 | **Semana 7** | Todos | Revisión de los 2 mejores modelos y entrega final de los mismos |
 
-> **Nota importante:** Dentro de la carpeta correspondiente a cada semana, se encuentra el archivo Jupyter Notebook (`.ipynb`) con el desarrollo de la implementación y el archivo de salida `.csv` con la mejor predicción (submission) generada por dicho modelo.
+> **Nota importante:** Dentro de la carpeta correspondiente a cada semana, se encuentra el archivo de salida `.csv` con la mejor predicción (submission) generada por dicho modelo.
