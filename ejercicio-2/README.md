@@ -4,7 +4,10 @@ Desarrollo y evaluación de modelos de regresión para predecir precios de alqui
 
 ## Responsables y tareas asignadas
 
-| Responsable | Tarea asignada |
-| :--- | :--- |
-| **Juan Pablo, Pessat Zarate** | A definir |
-| **Naia, Cuní i Mendieta** | A definir |
+|Responsable|Tarea asignada|
+|-|-|
+|**Juan Pablo, Pessat Zarate**|Limpieza de datos, estandarización y encoding, regresión lineal|
+|**Naia, Cuní i Mendieta**|Limpieza de datos, modelo a definir|
+
+
+
