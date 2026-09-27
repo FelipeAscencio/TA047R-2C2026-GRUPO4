@@ -6,5 +6,5 @@ Desarrollo y evaluación de modelos de regresión para predecir precios de alqui
 
 | Tarea asignada | Responsable |
 | :--- | :--- |
-| **Parte 1 (X):** Limpieza de datos, estandarización y encoding, regresión lineal | **Juan Pablo, Pessat Zarate** |
-| **Parte 2 (X):** Limpieza de datos, modelo a definir | **Naia, Cuní i Mendieta** |
+| **Parte 1 (Regresión lineal):** Limpieza de datos, estandarización, encoding y regresión lineal | **Juan Pablo, Pessat Zarate** |
+| **Parte 2 (Regresión a elección):** Limpieza de datos y regresión a elección | **Naia, Cuní i Mendieta** |
