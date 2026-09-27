@@ -1,11 +1,5 @@
-# Ejercicio 1 - Análisis exploratorio de datos y agrupamiento
+# Datasets
 
-Análisis exploratorio de datos y agrupamiento (K-Means) sobre la base de datos de Rebrickable (LEGO).
+Esta carpeta está destinada a almacenar los conjuntos de datos (datasets) originales y procesados utilizados para la resolución de este ejercicio.
 
-## Responsables y tareas asignadas
-
-| Responsable | Tarea asignada |
-| :--- | :--- |
-| **Catarina, Valdatta** | A definir |
-| **Elías, Cuba** | A definir |
-| **Felipe Santino, Ascencio** | A definir |
+*Condición de la cátedra: Todo conjunto de datos nuevo que se genere a partir de las tareas de preprocesamiento, ingeniería de características (feature engineering) o transformaciones, debe ser guardado en este directorio para que los resultados sean reproducibles por el equipo docente.*

@@ -9,3 +9,5 @@ Esta carpeta contiene la documentación escrita y el material de apoyo visual pa
 
 - **Presentación de defensa:** `TA047R_TP1_GRUPO04_PRESENTACION.pptx`
   *Archivo en formato PowerPoint utilizado como soporte para la exposición oral de 20 minutos.*
+
+> **Aclaración:** El archivo "guion_exposicion.pdf" contiene la distribución de las tareas y temas a explayar dentro de la exposición obliogatoria por cada uno de los integrantes del grupo.
