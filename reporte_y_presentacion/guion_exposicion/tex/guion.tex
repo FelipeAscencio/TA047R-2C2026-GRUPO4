@@ -1,3 +1,92 @@
 \section{Guión para la exposición}
 
-X.
+\subsection*{Distribución de Tiempos (Objetivo: $\sim$17:30 min. Margen: 2:30 min)}
+\begin{itemize}
+    \item \textbf{Felipe (Parte 1):} Slides 1 a 4 $\rightarrow$ $\sim$1:30 min
+    \item \textbf{Catarina:} Slides 5 a 18 $\rightarrow$ $\sim$4:00 min
+    \item \textbf{Elías:} Slides 19 a 24 $\rightarrow$ $\sim$3:15 min
+    \item \textbf{Juan Pablo:} Slides 25 a 29 $\rightarrow$ $\sim$2:30 min
+    \item \textbf{Naia:} Slides 30 a 33 $\rightarrow$ $\sim$2:30 min
+    \item \textbf{Felipe (Parte 2):} Slides 34 a 49 $\rightarrow$ $\sim$3:45 min
+\end{itemize}
+
+\vspace{0.5cm}
+
+% ==========================================
+% FELIPE (PARTE 1)
+% ==========================================
+\subsection*{1. Felipe - Presentación e Introducción (00:00 a 01:30)}
+\textit{Objetivo: Dar la bienvenida, presentar al equipo y setear el contexto rápidamente.}
+
+\begin{itemize}
+    \item \textbf{Slide 1 (Carátula - 15s):} ``Buenos días, somos el Grupo 4, \textit{Los Linces}, y vamos a presentar nuestro Trabajo Práctico 1.''
+    \item \textbf{Slide 2 y 3 (Datasets - 30s):} ``Para el primer ejercicio de Análisis Exploratorio, además de las tablas obligatorias, decidimos incorporar \texttt{colors}, \texttt{parts} y \texttt{part\_categories} para enriquecer el análisis con datos de evolución cromática y funcional.''
+    \item \textbf{Slide 4 (Resultados de cruces - 45s):} ``Tras la limpieza, consolidamos un dataset de casi 1.5 millones de registros. Un punto clave fue nuestra decisión de \textbf{conservar los outliers} en la variable volumen, ya que representan a los sets gigantes para coleccionistas, que son vitales para entender a la marca.''
+\end{itemize}
+
+% ==========================================
+% CATARINA
+% ==========================================
+\subsection*{2. Catarina - Variables y Preguntas de Investigación (01:30 a 05:30)}
+\textit{Objetivo: Dinamismo puro. Las preguntas son 6, así que la dinámica debe ser: Presento pregunta $\rightarrow$ Muestro gráfico $\rightarrow$ Digo la conclusión principal.}
+
+\begin{itemize}
+    \item \textbf{Slide 5 y 6 (Variables y Matriz - 40s):} ``Nos centramos en variables de escala temporal y de diseño. En la matriz, confirmamos una correlación esperada entre el año y el volumen de los sets.''
+    \item \textbf{Slides 7 y 8 (P1: Transparencia - 35s):} ``¿Cómo evolucionó el color? Notamos que la transparencia dejó de ser un detalle en los 90s para convertirse en un pilar estructural (por ejemplo, para ventanas y efectos modernos).''
+    \item \textbf{Slides 9 y 10 (P2: Volumen y complejidad - 35s):} ``Vimos que hacer un set grande no es solo apilar ladrillos. A mayor volumen, el diseño exige usar una variedad enorme de moldes únicos.''
+    \item \textbf{Slides 11 y 12 (P3: Temáticas históricas - 35s):} ``En nuestro mapa de calor es evidente: Star Wars y City son los pilares financieros ininterrumpidos. El resto de las líneas viven de modas cortas.''
+    \item \textbf{Slides 13 y 14 (P4: Repuestos - 35s):} ``Los repuestos no se dan al azar. Las franquicias caras o de alto detalle, como Ninjago o Star Wars, tienen mayor cantidad y dispersión de repuestos que las clásicas.''
+    \item \textbf{Slides 15 y 16 (P5: Gigantes vs Pequeños - 35s):} ``Los sets pequeños buscan jugabilidad (dominan bricks y minifiguras). Los gigantes buscan estabilidad (dominan plates y piezas technic).''
+    \item \textbf{Slides 17 y 18 (P6: Clústeres de Color - 35s):} ``Sí, existen identidades de color. Franquicias como Batman/Star Wars forman un bloque oscuro, mientras que Friends o Mario saturan la paleta de colores vibrantes.''
+\end{itemize}
+
+% ==========================================
+% ELÍAS
+% ==========================================
+\subsection*{3. Elías - Agrupamiento (Clustering) (05:30 a 08:45)}
+\textit{Objetivo: Explicar cómo el modelo sin supervisión descubrió la segmentación que antes analizamos a mano.}
+
+\begin{itemize}
+    \item \textbf{Slides 19 y 20 (Variables Clustering - 40s):} ``Pasando al modelo de clustering, usamos variables de volumen, época y estructura. Escalamos los datos con \texttt{StandardScaler} para que el número de piezas no distorsione las demás métricas.''
+    \item \textbf{Slide 21 (Codo - 30s):} ``Usando el método del codo y evaluando la inercia, determinamos que el $K=7$ era el punto óptimo de corte para evitar sobre-segmentar.''
+    \item \textbf{Slides 22 y 23 (Clústeres e Imágenes - 1:15 min):} \textit{(No leas los 7)}. ``El modelo agrupó perfectamente la historia de la marca: separó a los sets modernos opacos (C0) de los transparentes (C1). Aisló a los sets gigantes de alta gama (C3) y logró identificar un clúster puro de piezas de repuesto (C6).''
+    \item \textbf{Slide 24 (Conclusiones EJ1 - 50s):} ``Como conclusión, confirmamos empíricamente el giro de la marca hacia la complejidad. Esto nos abre puertas a casos de uso reales, como predecir la logística de empaquetado y cuotas de error al asignar un nuevo set a su clúster correspondiente.''
+\end{itemize}
+
+% ==========================================
+% JUAN PABLO
+% ==========================================
+\subsection*{4. Juan Pablo - Regresión Lineal y AirBnB (08:45 a 11:15)}
+\textit{Objetivo: Contextualizar el EJ2, mostrar la limpieza y presentar el \textit{baseline} (modelo base).}
+
+\begin{itemize}
+    \item \textbf{Slide 25 y 26 (Intro y Limpieza - 45s):} ``Para el ejercicio 2 buscamos predecir precios de AirBnB en Madrid. El principal desafío en la limpieza fue unificar características temporales y lidiar con los nulos mediante un \texttt{ColumnTransformer}.''
+    \item \textbf{Slide 27 (Outliers - 30s):} ``Eliminamos outliers extremos de forma agresiva usando IQR para evitar que distorsionen la predicción del precio.''
+    \item \textbf{Slides 28 y 29 (Regresión Lineal - 1:15 min):} ``Comenzamos con una Regresión Lineal Múltiple. Vimos gran peso en la ubicación (como el barrio Aeropuerto). Si bien el modelo no sufre sobreajuste, tiene un alto sesgo (\textit{underfitting}), dejándonos un error promedio (MAE) de 38 euros y un $R^2$ de apenas 52\%.''
+\end{itemize}
+
+% ==========================================
+% NAIA
+% ==========================================
+\subsection*{5. Naia - XGBoost y Elección (11:15 a 13:45)}
+\textit{Objetivo: Explicar cómo la complejidad de un modelo de ensamble logró resolver los problemas de la Regresión Lineal.}
+
+\begin{itemize}
+    \item \textbf{Slides 30 y 31 (XGBoost Regressor - 1:00 min):} ``Para mejorar, implementamos un XGBoost Regressor prediciendo el logaritmo del precio para mitigar la asimetría. Al buscar los mejores hiperparámetros, variables como rentar la casa entera cobraron protagonismo. Nuestro error (MAE) bajó drásticamente a 28 euros.''
+    \item \textbf{Slide 32 (Comparativa - 45s):} ``En la comparativa se ve claro: pasamos de explicar un 52\% de la varianza a casi un 67\%. XGBoost presentó un leve sobreajuste normal en este tipo de árboles, pero su rendimiento en prueba fue ampliamente superior.''
+    \item \textbf{Slide 33 (Elección - 45s):} ``Por lo tanto, elegimos XGBoost. En el mercado inmobiliario, el impacto de tener 1 o 2 baños no es el mismo que pasar de 4 a 5; esas interacciones no-lineales solo las captura un ensamble avanzado como este.''
+\end{itemize}
+
+% ==========================================
+% FELIPE (PARTE 2)
+% ==========================================
+\subsection*{6. Felipe - Cancelaciones y Cierre (13:45 a 17:30)}
+\textit{Objetivo: Mantener un ritmo ágil. No explicar cada matriz de confusión en detalle, solo destacar lo importante y enfocarse en la comparativa de Kaggle vs Validación Local.}
+
+\begin{itemize}
+    \item \textbf{Slides 34 y 35 (Intro EJ3 y Splits - 30s):} ``Finalmente, en el EJ3 predijimos cancelaciones de hoteles. Destaco de la limpieza que creamos variables agregadas (\textit{total\_nights}, \textit{total\_guests}) y separamos un 33\% para entrenamiento.''
+    \item \textbf{Slides 36 a 41 (Modelos Base: Árbol, RF, XGB - 1:15 min):} ``Entrenamos 3 modelos base. Nuestro Árbol de decisión nos dio el piso (F1: 0.84). Random Forest subió el F1 local a 0.863, pero notamos un fuerte sobreajuste (F1 Train era altísimo). XGBoost fue más estable con un F1 de 0.868, apoyándose siempre en el tipo de depósito.''
+    \item \textbf{Slides 42 a 45 (Ensambles Híbridos - 50s):} ``Para potenciarlos, hicimos dos ensambles. Un Hard Voting (Voto mayoritario) que rindió bien (0.868), y un Stacking usando Regresión Logística como meta-modelo. El Stacking logró el F1 local más alto de todos: 0.870.''
+    \item \textbf{Slide 46 y 47 (Comparativa Final y Variables - 45s):} ``Acá está la gran lección: Aunque el \textbf{Stacking} ganó en nuestra validación local, \textbf{Random Forest} nos dio el mejor score oculto en Kaggle (0.881). En todos los modelos, el tipo de depósito no reembolsable y el \textit{lead\_time} (anticipación) dictaron la predicción.''
+    \item \textbf{Slide 48 y 49 (Cierre - 25s):} ``Como cierre: aprendimos que las reglas duras de negocio importan más que los detalles minuciosos del cliente, y que un modelo complejo en local no siempre garantiza ser el ganador absoluto en producción (Kaggle). Muchas gracias, abrimos el espacio para preguntas.''
+\end{itemize}
