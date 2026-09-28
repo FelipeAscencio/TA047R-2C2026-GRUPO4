@@ -17,7 +17,7 @@
 \RequirePackage{translations}
 \RequirePackage{ifthen}
 \RequirePackage{xstring}
-\RequirePackage[a4paper, left=30mm, right=30mm, top=30mm, bottom=30mm, marginpar=25mm]{geometry}
+\RequirePackage[a4paper, left=30mm, right=30mm, top=30mm, bottom=30mm, marginpar=25mm, headheight=75pt]{geometry}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage{csquotes}
 \RequirePackage{tikz}

@@ -1,79 +1,562 @@
 \section{EJ3: Competencia de Machine Learning}
 
 \subsection{Descripción del dataset}
-Descripción de registros, columnas, variables clave y transformaciones realizadas (encoding, normalización, etc.).
+
+El objetivo del Ejercicio 3 consiste en desarrollar modelos de clasificación capaces de predecir si una reserva de hotel será cancelada o no. La variable objetivo utilizada fue \texttt{is\_canceled}, donde la clase 0 representa una reserva no cancelada y la clase 1 una reserva cancelada.
+
+El conjunto de entrenamiento utilizado corresponde al archivo \texttt{hotels\_train.csv}. Luego de las tareas de limpieza y generación de nuevas variables, el dataset utilizado para el entrenamiento quedó compuesto por 61.912 registros y 32 variables, excluyendo el identificador \texttt{id}.
+
+En la exploración inicial de la variable objetivo se observó una distribución balanceada, con aproximadamente un 50\% de registros pertenecientes a cada clase.
+
+Las principales variables utilizadas corresponden a características de la reserva, del huésped, del tipo de alojamiento, del segmento de mercado, del canal de distribución y del comportamiento histórico del cliente. Entre las variables que posteriormente presentaron mayor importancia se encuentran \texttt{lead\_time}, \texttt{agent}, \texttt{country}, \texttt{deposit\_type}, \texttt{market\_segment}, \texttt{required\_car\_parking\_spaces} y \texttt{total\_of\_special\_requests}.
 
 \subsection{Preprocesamiento}
-Detalle de datos faltantes y su tratamiento, valores atípicos, variables creadas, y transformaciones aplicadas.
+
+El preprocesamiento se realizó sobre el conjunto de entrenamiento antes de efectuar la transformación de las variables para los modelos. Las principales operaciones realizadas fueron:
+
+\begin{itemize}
+    \item Imputación de valores faltantes de \texttt{agent} mediante el valor 0.
+    \item Imputación de valores faltantes de \texttt{company} mediante el valor 0.
+    \item Imputación de valores faltantes de \texttt{children} mediante el valor 0.
+    \item Imputación de valores faltantes de \texttt{country} mediante la categoría \texttt{Unknown}.
+    \item Eliminación de registros con valores negativos de \texttt{adr}, dado que representan valores incompatibles con el significado de la variable.
+    \item Eliminación de la variable identificadora \texttt{id} antes del entrenamiento.
+\end{itemize}
+
+Además, se realizó ingeniería de características mediante la creación de dos nuevas variables:
+
+\begin{itemize}
+    \item \texttt{total\_nights}: suma de \texttt{stays\_in\_weekend\_nights} y \texttt{stays\_in\_week\_nights}.
+    \item \texttt{total\_guests}: suma de \texttt{adults}, \texttt{children} y \texttt{babies}.
+\end{itemize}
+
+Estas variables permiten representar de forma directa características agregadas de la reserva que podrían resultar relevantes para determinar la probabilidad de cancelación.
+
+Luego del preprocesamiento se separaron las variables predictoras de la variable objetivo. Las variables numéricas fueron estandarizadas utilizando \texttt{StandardScaler}, mientras que las variables categóricas fueron transformadas mediante \texttt{OneHotEncoder}, utilizando \texttt{handle\_unknown='ignore'} para permitir procesar categorías que pudieran no estar presentes durante el entrenamiento.
+
+La partición utilizada para entrenamiento y validación fue estratificada, utilizando una semilla aleatoria fija de 42. Se destinó el 33\% de los datos al entrenamiento y el 67\% a la validación. Esta proporción se mantuvo constante para la comparación de los modelos.
+
+La métrica principal utilizada durante la optimización fue el \textbf{F1-Score}, debido a que esta es la métrica utilizada por la competencia de Kaggle para evaluar las predicciones.
 
 \subsection{Modelos entrenados}
 
 \subsubsection{Modelos Base: Árbol de decisión, Random Forest, XGBoost}
+
+Los tres modelos base fueron entrenados utilizando el mismo conjunto de entrenamiento transformado y evaluados sobre el mismo conjunto de validación. Para cada algoritmo se realizó una búsqueda de hiperparámetros mediante \texttt{GridSearchCV}, utilizando F1-Score como función de evaluación.
+
+\subsubsection{Árbol de decisión}
+
+Para el Árbol de Decisión se realizó una búsqueda mediante validación cruzada de 5 folds. Los hiperparámetros explorados fueron:
+
 \begin{itemize}
-    \item Hiperparámetros optimizados y técnica de validación usada.
-    \item Métrica elegida.
-    \item Imagen del árbol (o parte representativa) y explicación de las primeras reglas.
-    \item Importancia de atributos.
-    \item Evaluación en train/test (métricas + matriz de confusión).
+    \item \texttt{max\_depth}: 5, 10, 15 y \texttt{None}.
+    \item \texttt{min\_samples\_split}: 10, 50 y 100.
+    \item \texttt{criterion}: \texttt{gini} y \texttt{entropy}.
 \end{itemize}
 
-\subsubsection{Ensambles Híbridos}
+El mejor conjunto de hiperparámetros encontrado fue:
+
 \begin{itemize}
-    \item Descripción de los modelos ensamblados y técnica de ensamble (Voting / Stacking).
-    \item Validación y métricas de performance.
+    \item \texttt{criterion = entropy}
+    \item \texttt{max\_depth = 15}
+    \item \texttt{min\_samples\_split = 50}
 \end{itemize}
+
+El modelo obtuvo un F1-Score de 0.8739 sobre entrenamiento y 0.8416 sobre validación. Sobre el conjunto de validación obtuvo una precisión de 0.8282, un recall de 0.8553 y una exactitud de 0.8390.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        F1 Entrenamiento & 0.8739 \\
+        \hline
+        F1 Validación & 0.8416 \\
+        \hline
+        Precision Validación & 0.8282 \\
+        \hline
+        Recall Validación & 0.8553 \\
+        \hline
+        Accuracy Validación & 0.8390 \\
+        \hline
+    \end{tabular}
+    \caption{Resultados del Árbol de Decisión.}
+\end{table}
+
+La matriz de confusión obtenida sobre el conjunto de validación fue:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figuras/matriz_confusion_decision_tree.png}
+    \caption{Matriz de confusión del Árbol de Decisión sobre el conjunto de validación.}
+    \label{fig:cm_dt}
+\end{figure}
+
+La matriz presenta 17.073 verdaderos negativos, 3.678 falsos positivos, 2.999 falsos negativos y 17.732 verdaderos positivos.
+
+\subsubsection*{Importancia de atributos}
+
+Las diez variables con mayor importancia según el modelo fueron:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/top_variables_decision_tree.png}
+    \caption{Top 10 variables más importantes para el Árbol de Decisión.}
+    \label{fig:importance_dt}
+\end{figure}
+
+\subsubsection*{Interpretación del árbol}
+
+La raíz del árbol utiliza la variable \texttt{deposit\_type\_Non Refund}. A partir de esta primera división aparecen reglas relacionadas principalmente con \texttt{lead\_time}, \texttt{country\_DEU}, \texttt{required\_car\_parking\_spaces}, \texttt{country\_PRT} y \texttt{market\_segment\_Online TA}.
+
+Por ejemplo, para una reserva que no cumple la condición de \texttt{deposit\_type\_Non Refund}, el árbol continúa analizando \texttt{lead\_time}. En otras ramas aparecen condiciones sobre el país de origen y la cantidad de espacios de estacionamiento solicitados.
+
+La figura siguiente muestra los primeros niveles del árbol entrenado:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/arbol_decision.png}
+    \caption{Primeros niveles del Árbol de Decisión entrenado.}
+    \label{fig:tree_dt}
+\end{figure}
+
+\newpage
+
+\subsubsection{Random Forest}
+
+Para Random Forest se realizó una búsqueda de hiperparámetros mediante validación cruzada de 3 folds. Los hiperparámetros explorados fueron:
+
+\begin{itemize}
+    \item \texttt{n\_estimators}: 100, 150 y 250.
+    \item \texttt{max\_depth}: 20, 25 y \texttt{None}.
+    \item \texttt{min\_samples\_leaf}: 1 y 2.
+\end{itemize}
+
+El mejor modelo obtuvo los siguientes hiperparámetros:
+
+\begin{itemize}
+    \item \texttt{n\_estimators = 250}
+    \item \texttt{max\_depth = 25}
+    \item \texttt{min\_samples\_leaf = 1}
+\end{itemize}
+
+El modelo obtuvo un F1-Score de 0.9851 sobre entrenamiento y 0.8632 sobre validación. La precisión sobre validación fue 0.8752, el recall 0.8515 y la exactitud 0.8651.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        F1 Entrenamiento & 0.9851 \\
+        \hline
+        F1 Validación & 0.8632 \\
+        \hline
+        Precision Validación & 0.8752 \\
+        \hline
+        Recall Validación & 0.8515 \\
+        \hline
+        Accuracy Validación & 0.8651 \\
+        \hline
+    \end{tabular}
+    \caption{Resultados de Random Forest.}
+\end{table}
+
+La diferencia entre el F1 de entrenamiento y el de validación constituye una señal de sobreajuste. El modelo alcanza un rendimiento muy elevado sobre los datos utilizados durante el entrenamiento, pero presenta una reducción considerable al evaluarse sobre datos no utilizados para ajustar sus parámetros.
+
+La matriz de confusión obtenida fue:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figuras/matriz_confusion_random_forest.png}
+    \caption{Matriz de confusión de Random Forest sobre el conjunto de validación.}
+    \label{fig:cm_rf}
+\end{figure}
+
+La matriz presenta 18.235 verdaderos negativos, 2.516 falsos positivos, 3.079 falsos negativos y 17.652 verdaderos positivos.
+
+\subsubsection*{Importancia de atributos}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/top_variables_random_forest.png}
+    \caption{Top 10 variables más importantes para Random Forest.}
+    \label{fig:importance_rf}
+\end{figure}
+
+\subsubsection*{Interpretación del árbol representativo}
+
+Para visualizar la estructura interna del bosque se seleccionó uno de sus árboles y se representaron sus primeros niveles. En este árbol aparecen como primeras divisiones variables como \texttt{hotel\_Resort\_Hotel}, \texttt{deposit\_type\_Non Refund}, \texttt{country\_PRT} y \texttt{total\_of\_special\_requests}.
+
+La representación permite observar cómo cada árbol individual construye reglas de decisión, mientras que la predicción final de Random Forest surge de la combinación de múltiples árboles.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/arbol_random_forest.png}
+    \caption{Primeros niveles de un árbol representativo del Random Forest.}
+    \label{fig:tree_rf}
+\end{figure}
+
+\newpage
+
+\subsubsection{XGBoost}
+
+Para XGBoost se utilizó \texttt{GridSearchCV} con 3 folds de validación cruzada. Se exploraron los siguientes hiperparámetros:
+
+\begin{itemize}
+    \item \texttt{max\_depth}: 3, 5, 7, 9 y 15.
+    \item \texttt{learning\_rate}: 0.01, 0.1, 0.15 y 0.2.
+    \item \texttt{n\_estimators}: 100, 200 y 300.
+\end{itemize}
+
+El mejor conjunto de hiperparámetros fue:
+
+\begin{itemize}
+    \item \texttt{learning\_rate = 0.15}
+    \item \texttt{max\_depth = 7}
+    \item \texttt{n\_estimators = 200}
+\end{itemize}
+
+El modelo obtuvo un F1-Score de 0.9366 sobre entrenamiento y 0.8681 sobre validación. La precisión fue 0.8634, el recall 0.8728 y la exactitud 0.8674.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        F1 Entrenamiento & 0.9366 \\
+        \hline
+        F1 Validación & 0.8681 \\
+        \hline
+        Precision Validación & 0.8634 \\
+        \hline
+        Recall Validación & 0.8728 \\
+        \hline
+        Accuracy Validación & 0.8674 \\
+        \hline
+    \end{tabular}
+    \caption{Resultados de XGBoost.}
+\end{table}
+
+La matriz de confusión obtenida fue:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figuras/matriz_confusion_xgboost.png}
+    \caption{Matriz de confusión de XGBoost sobre el conjunto de validación.}
+    \label{fig:cm_xgb}
+\end{figure}
+
+La matriz presenta 17.888 verdaderos negativos, 2.863 falsos positivos, 2.637 falsos negativos y 18.094 verdaderos positivos.
+
+\subsubsection*{Importancia de atributos}
+
+Las diez variables con mayor importancia fueron:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/top_variables_xgboost.png}
+    \caption{Top 10 variables más importantes para XGBoost.}
+    \label{fig:importance_xgb}
+\end{figure}
+
+\subsubsection*{Interpretación de la estructura representativa}
+
+La visualización utilizada en el notebook muestra una estructura de árbol auxiliar de tres niveles para facilitar la interpretación de las primeras reglas asociadas al modelo. En ella aparecen variables como \texttt{deposit\_type\_Non Refund}, \texttt{lead\_time}, \texttt{country\_DEU}, \texttt{required\_car\_parking\_spaces}, \texttt{country\_PRT} y \texttt{reserved\_room\_type\_B}.
+
+Estas reglas permiten observar que las variables relacionadas con el tipo de depósito, la anticipación de la reserva y el país de origen tienen un papel relevante en la separación entre reservas canceladas y no canceladas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/arbol_xgboost.png}
+    \caption{Visualización representativa de la estructura de árbol utilizada para interpretar XGBoost.}
+    \label{fig:tree_xgb}
+\end{figure}
+
+\textit{Nota: la figura corresponde a la visualización auxiliar generada en el notebook y no a una representación gráfica directa de uno de los árboles internos del modelo XGBoost.}
+
+\subsection{Ensambles Híbridos}
+
+Para los ensambles híbridos se utilizaron los tres modelos base previamente entrenados: Árbol de Decisión, Random Forest y XGBoost.
+
+\subsubsection{Ensamble Voting}
+
+Se construyó un ensamble mediante \textit{Hard Voting}. La predicción final se determina mediante el voto mayoritario de los tres modelos base.
+
+El modelo obtuvo los siguientes resultados:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        F1 Entrenamiento & 0.9464 \\
+        \hline
+        F1 Validación & 0.8680 \\
+        \hline
+        Precision Validación & 0.8695 \\
+        \hline
+        Recall Validación & 0.8665 \\
+        \hline
+        Accuracy Validación & 0.8683 \\
+        \hline
+    \end{tabular}
+    \caption{Resultados del ensamble Voting.}
+\end{table}
+
+La matriz de confusión fue:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figuras/matriz_confusion_voting.png}
+    \caption{Matriz de confusión del ensamble Voting.}
+    \label{fig:cm_voting}
+\end{figure}
+
+La matriz presenta 18.054 verdaderos negativos, 2.697 falsos positivos, 2.767 falsos negativos y 17.964 verdaderos positivos.
+
+El F1 de validación obtenido por Voting fue 0.8680, valor ligeramente inferior al obtenido por XGBoost y por Stacking.
+
+\newpage
+
+\subsubsection{Ensamble Stacking}
+
+El segundo ensamble implementado fue Stacking, utilizando como modelos base el Árbol de Decisión, Random Forest y XGBoost.
+
+Como meta-modelo se utilizó una regresión logística con \texttt{max\_iter=1000}. La validación interna del Stacking se realizó mediante 3 folds.
+
+Los resultados obtenidos fueron:
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        F1 Entrenamiento & 0.9675 \\
+        \hline
+        F1 Validación & 0.8707 \\
+        \hline
+        Precision Validación & 0.8707 \\
+        \hline
+        Recall Validación & 0.8707 \\
+        \hline
+        Accuracy Validación & 0.8707 \\
+        \hline
+    \end{tabular}
+    \caption{Resultados del ensamble Stacking.}
+\end{table}
+
+La matriz de confusión fue:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{figuras/matriz_confusion_stacking.png}
+    \caption{Matriz de confusión del ensamble Stacking.}
+    \label{fig:cm_stacking}
+\end{figure}
+
+La matriz presenta 18.070 verdaderos negativos, 2.681 falsos positivos, 2.681 falsos negativos y 18.050 verdaderos positivos.
+
+El F1 de validación de 0.8707 fue el mayor obtenido entre todos los modelos evaluados.
+
+\newpage
 
 \subsection{Comparación de Resultados}
 
-\textbf{Métricas sobre el conjunto de Test}
+\subsubsection{Comparación de métricas}
+
+La siguiente tabla resume las métricas obtenidas sobre el conjunto de validación. Se incluye también el F1 de entrenamiento para poder analizar la diferencia entre el rendimiento sobre los datos utilizados para ajustar el modelo y aquellos reservados para validación.
+
 \begin{table}[H]
     \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|l|c|c|c|c|}
+    \renewcommand{\arraystretch}{1.25}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|l|c|c|c|c|c|}
         \hline
-        \textbf{Modelo} & \textbf{F1} & \textbf{Precision} & \textbf{Recall} & \textbf{Accuracy} \\
+        \textbf{Modelo} &
+        \textbf{F1 Train} &
+        \textbf{F1 Validación} &
+        \textbf{Precision} &
+        \textbf{Recall} &
+        \textbf{Accuracy} \\
         \hline
-        Árbol de Decisión & & & & \\
+        Árbol de Decisión & 0.8739 & 0.8416 & 0.8282 & 0.8553 & 0.8390 \\
         \hline
-        Random Forest & & & & \\
+        Random Forest & 0.9851 & 0.8632 & 0.8752 & 0.8515 & 0.8651 \\
         \hline
-        ... & & & & \\
+        XGBoost & 0.9366 & 0.8681 & 0.8634 & 0.8728 & 0.8674 \\
+        \hline
+        Voting & 0.9464 & 0.8680 & 0.8695 & 0.8665 & 0.8683 \\
+        \hline
+        Stacking & 0.9675 & \textbf{0.8707} & 0.8707 & 0.8707 & 0.8707 \\
         \hline
     \end{tabular}
-    \caption{Performance comparativa en Test respecto a Train.}
+    }
+    \caption{Comparación de performance sobre el conjunto de validación.}
+    \label{tab:comparacion_modelos}
 \end{table}
 
-\vspace{0.5cm}
+Debido a que la métrica utilizada por la competencia de Kaggle es F1-Score, se toma esta métrica como referencia principal para comparar los modelos.
 
-\textbf{Submissions realizadas en Kaggle}
+Los resultados muestran que el mayor F1 de validación fue obtenido por el ensamble Stacking, con un valor de 0.8707. XGBoost obtuvo un F1 de 0.8681, Voting 0.8680, Random Forest 0.8632 y Árbol de Decisión 0.8416.
+
+La diferencia entre Stacking, XGBoost y Voting es reducida, por lo que no se considera que exista una diferencia extremadamente amplia entre estos modelos. Sin embargo, dentro del experimento realizado, Stacking fue el modelo que obtuvo el mayor F1 sobre el conjunto de validación.
+
+\subsubsection{Análisis del sobreajuste}
+
+Al comparar las métricas de entrenamiento y validación se observa que Random Forest presenta la mayor diferencia:
+
+\[
+0.9851 - 0.8632 = 0.1219
+\]
+
+Esto constituye una señal clara de sobreajuste en el experimento realizado. XGBoost presenta una diferencia menor:
+
+\[
+0.9366 - 0.8681 = 0.0685
+\]
+
+Mientras que Stacking presenta:
+
+\[
+0.9675 - 0.8707 = 0.0968
+\]
+
+El Árbol de Decisión presenta la menor diferencia absoluta:
+
+\[
+0.8739 - 0.8416 = 0.0323
+\]
+
+Por lo tanto, aunque un modelo pueda obtener un F1 elevado sobre entrenamiento, resulta necesario considerar simultáneamente su comportamiento sobre datos no utilizados durante el ajuste.
+
+\newpage
+
+\subsubsection{Submissions realizadas en Kaggle}
+
+Para cada uno de los cinco modelos se generó una predicción sobre el conjunto de test y se realizó una submission en la competencia de Kaggle. La métrica utilizada por la competencia es el F1-Score.
+
+Los mejores scores obtenidos para cada uno de los modelos fueron:
+
 \begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|l|c|c|c|}
-        \hline
-        \textbf{Modelo} & \textbf{Test Score} & \textbf{Public Score} & \textbf{Private Score*} \\
-        \hline
-        Árbol de Decisión & & & \\
-        \hline
-        Random Forest & & & \\
-        \hline
-        ... & & & \\
-        \hline
-    \end{tabular}
-    \caption{Resultados de la competencia. *El Private Score se completará al finalizar.}
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Modelo} & \textbf{F1-Score en Kaggle} \\
+\hline
+Árbol de Decisión & 0.85000 \\
+\hline
+Random Forest & \textbf{0.88139} \\
+\hline
+XGBoost & 0.86820 \\
+\hline
+Voting & 0.86448 \\
+\hline
+Stacking & 0.86723 \\
+\hline
+\end{tabular}
+\caption{Mejores scores obtenidos por cada modelo en las submissions de Kaggle.}
+\label{tab:kaggle}
 \end{table}
 
-\textit{Nota sobre los modelos utilizados:}
+Los resultados muestran que el mayor F1-Score obtenido en Kaggle correspondió a \textbf{Random Forest}, con un valor de \textbf{0.88139}. XGBoost obtuvo 0.86820, mientras que Stacking y Voting alcanzaron 0.86723 y 0.86448 respectivamente. El Árbol de Decisión obtuvo un F1-Score de 0.85000.
+
+Es importante distinguir estos resultados de las métricas obtenidas sobre el conjunto de validación local. Mientras que en la validación local el mayor F1 correspondió a Stacking (0.8707), en las predicciones evaluadas por Kaggle Random Forest obtuvo el mayor score (0.88139). Esta diferencia muestra que el comportamiento de los modelos puede variar entre el conjunto de validación utilizado durante el desarrollo y el conjunto de datos utilizado por la competencia.
+
+En consecuencia, para el análisis final se consideran ambos resultados: las métricas de validación permiten comparar los modelos durante el desarrollo, mientras que el score de Kaggle permite observar su comportamiento sobre el conjunto de test de la competencia.
+
+\subsection{Análisis de las variables relevantes}
+
+El análisis de importancia de variables permitió observar algunos patrones comunes entre los modelos.
+
+En particular, \texttt{deposit\_type\_Non Refund}, \texttt{lead\_time}, \texttt{country\_PRT}, \texttt{agent}, \\ \texttt{required\_car\_parking\_spaces} y \texttt{total\_of\_special\_requests} aparecen entre las variables más importantes de distintos modelos.
+
+El hecho de que determinadas variables categóricas aparezcan como variables binarias luego del \textit{One-Hot Encoding} permite que los modelos basados en árboles realicen particiones específicas para determinadas categorías.
+
+Por otra parte, \texttt{lead\_time} representa la anticipación con la que se realiza la reserva y aparece con una importancia particularmente elevada en Random Forest. Esto indica que, dentro de los patrones aprendidos por el modelo, la anticipación de la reserva constituye una característica relevante para separar las reservas canceladas de las no canceladas.
+
+Las variables relacionadas con el tipo de depósito también tienen una importancia elevada. En particular, \texttt{deposit\_type\_Non Refund} aparece como la variable de mayor importancia en el Árbol de Decisión y en XGBoost.
+
+Las variables derivadas \texttt{total\_nights} y \texttt{total\_guests} fueron incorporadas como parte del proceso de ingeniería de características. Sin embargo, no aparecen dentro de las diez variables de mayor importancia de las figuras generadas para los tres modelos base. Esto indica que, aunque resultan útiles como representación agregada de la reserva, en estos experimentos no fueron las características con mayor importancia relativa.
+
+\newpage
+
+\subsection{Impacto del preprocesamiento e ingeniería de características}
+
+Las principales decisiones de preprocesamiento fueron:
+
 \begin{itemize}
-    \item \textit{Árbol de decisión: \{'max\_depth': 7, 'criterion': 'entropy', 'ccp\_alpha': 0.02\}}
-    \item \textit{Random Forest: \{'criterion': 'entropy', 'min\_samples\_leaf': 1, 'min\_samples\_split': 16, 'n\_estimators': 50\}}
+    \item Tratamiento de valores faltantes;
+    \item Eliminación de valores negativos de \texttt{adr};
+    \item Creación de \texttt{total\_nights};
+    \item Creación de \texttt{total\_guests};
+    \item Eliminación del identificador \texttt{id};
+    \item Estandarización de variables numéricas;
+    \item Codificación One-Hot de variables categóricas.
 \end{itemize}
 
+La creación de variables agregadas permite representar explícitamente información que de otro modo debería ser combinada por el modelo a partir de distintas variables originales.
+
+La eliminación de valores negativos de \texttt{adr} evita incorporar observaciones incompatibles con el significado de la variable.
+
+Por su parte, la imputación de valores faltantes permite conservar los registros en lugar de eliminarlos y, al mismo tiempo, proporciona una representación explícita para los valores desconocidos en variables categóricas como \texttt{country}.
+
+Finalmente, la transformación mediante \texttt{StandardScaler} y \texttt{OneHotEncoder} permitió obtener una representación numérica común para todos los modelos y garantizar que las variables categóricas pudieran ser utilizadas por los algoritmos de clasificación.
+
+\subsection{Experimentos que no mejoraron los resultados}
+
+Uno de los aspectos relevantes del experimento fue la utilización de una partición de validación considerablemente grande: 33\% de los datos fueron destinados a entrenamiento y 67\% a validación.
+
+Esta elección reduce la cantidad de observaciones disponibles para que los modelos aprendan los patrones del problema. Esto resulta especialmente relevante para modelos complejos como Random Forest y XGBoost.
+
+Random Forest presentó un F1 de entrenamiento de 0.9851, pero su F1 de validación descendió a 0.8632. Esta diferencia muestra que el incremento de complejidad del modelo no se tradujo directamente en una mejora equivalente sobre datos no utilizados durante el entrenamiento.
+
+El ensamble Voting también presentó un resultado ligeramente inferior al de Stacking y XGBoost, con un F1 de validación de 0.8680. En este experimento se utilizó Hard Voting, por lo que la decisión final se obtuvo mediante voto mayoritario y no utilizando las probabilidades producidas por cada modelo.
+
+El experimento sugiere que una combinación de modelos no necesariamente mejora el resultado de manera automática. El método utilizado para combinar las predicciones y la diversidad de errores de los modelos base son factores relevantes.
+
 \subsection{Conclusiones}
+
+A partir de los resultados obtenidos tanto sobre el conjunto de validación local como sobre las submissions realizadas en Kaggle, se pueden establecer las siguientes conclusiones:
+
 \begin{itemize}
-    \item ¿Qué modelo obtuvo el mejor desempeño?
-    \item ¿Qué variables resultaron más importantes?
-    \item ¿Qué mejoras tuvieron mayor impacto sobre la performance?
-    \item ¿Qué experimentos no dieron los resultados esperados?
-    \item Si dispusieran de más tiempo, ¿qué otras estrategias explorarían?
+    \item En la evaluación sobre el conjunto de validación local, el mayor F1-Score correspondió al \textbf{Stacking}, con un valor de \textbf{0.8707}. XGBoost y Voting obtuvieron valores muy cercanos, de 0.8681 y 0.8680 respectivamente.
+
+    \item En cambio, al evaluar las predicciones sobre el conjunto de test de la competencia, el mayor score de Kaggle fue obtenido por \textbf{Random Forest}, con un F1-Score de \textbf{0.88139}. Esto muestra una diferencia entre la comparación realizada durante el desarrollo y el resultado obtenido sobre los datos de la competencia.
+
+    \item El Árbol de Decisión obtuvo el menor F1 de validación, con 0.8416, y un score de 0.85000 en Kaggle. Sin embargo, también presentó la menor diferencia entre F1 de entrenamiento y validación, lo que indica un comportamiento menos propenso al sobreajuste dentro de este experimento.
+
+    \item Random Forest alcanzó un F1 de entrenamiento de 0.9851, pero solamente 0.8632 sobre validación. La diferencia evidencia un importante sobreajuste respecto del conjunto utilizado durante el desarrollo. A pesar de esto, su submission obtuvo el mayor score de Kaggle, con 0.88139.
+
+    \item XGBoost obtuvo un F1 de 0.8681 sobre validación y 0.86820 en Kaggle, mostrando un comportamiento similar entre ambas evaluaciones.
+
+    \item Las variables relacionadas con el tipo de depósito, la anticipación de la reserva, el país de origen, el agente intermediario, las solicitudes especiales y los requisitos de estacionamiento aparecen recurrentemente entre las características más relevantes de los modelos.
+
+    \item El preprocesamiento permitió transformar variables categóricas y numéricas en una representación apta para los modelos. También se incorporaron variables derivadas como \texttt{total\_nights} y \texttt{total\_guests}.
+
+    \item La utilización de Hard Voting produjo un resultado competitivo, aunque su F1 de validación (0.8680) y su score de Kaggle (0.86448) fueron inferiores a los obtenidos por Random Forest en la competencia.
+
+    \item El Stacking obtuvo el mejor resultado durante la evaluación local, pero su score de Kaggle fue 0.86723. Esto evidencia que un mejor resultado sobre el conjunto de validación utilizado durante el desarrollo no necesariamente implica un mejor resultado sobre el conjunto de test de la competencia.
+
+    \item La partición utilizada destinó el 33\% de los datos al entrenamiento. Un experimento futuro debería analizar una partición con mayor cantidad de datos de entrenamiento, manteniendo una validación adecuada y estratificada.
+\end{itemize}
+
+\subsection{Trabajos futuros}
+
+Si se dispusiera de mayor tiempo para continuar la experimentación, se podrían analizar las siguientes alternativas:
+
+\begin{itemize}
+    \item Optimizadores Bayesianos: Reemplazaríamos la exhaustividad del `GridSearchCV` por búsquedas bayesianas para recorrer el espacio de hiperparámetros de manera inteligente y más profunda.
+    \item Advanced Encodings: Dado que variables como `country` o `agent` generan matrices muy dispersas (sparse) con el `OneHotEncoder`, probaríamos 'Target Encoding' o 'Frequency Encoding'. Esto reduce la dimensionalidad espacial y facilita el particionamiento de los árboles.
+    \item Investigación sobre nuevas herramientas y redes neuronales: Dedicaríamos tiempo a investigar en foros especializados de internet sobre nuevas arquitecturas que permitan exprimir al máximo el rendimiento. En particular, nos interesaría explorar la integración de redes neuronales de aprendizaje profundo diseñadas específicamente para datos tabulares, evaluando si estas herramientas son capaces de descubrir patrones latentes que los algoritmos tradicionales basados en árboles no logran captar.
 \end{itemize}

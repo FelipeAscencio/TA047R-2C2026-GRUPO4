@@ -2,35 +2,138 @@
 
 \subsection{Dataset}
 \begin{itemize}
-    \item Datasets de Rebrickable utilizados y justificación de su elección.
-    \item Descripción del dataset analítico construido, cantidad de registros y variables.
-    \item Variables más relevantes: tipo de dato, significado y por qué son importantes.
-    \item Hipótesis iniciales o supuestos de trabajo.
-    \item Nuevos features generados.
-    \item Valores atípicos: técnicas usadas, qué se detectó y qué decisión se tomó.
-    \item Datos faltantes: proporción y tratamiento aplicado.
+    \item \textbf{Datasets de Rebrickable utilizados y justificación}:
+    Se emplearon los cuatro archivos base obligatorios (\texttt{sets.csv}, \texttt{themes.csv}, \texttt{inventories.csv}, \texttt{inventory\_parts.csv}). Además, se sumaron dos archivos extra para potenciar el análisis:
+    \begin{itemize}
+        \item \texttt{colors.csv}: Conecta el ID de color con su nombre real, RGB y opacidad, habilitando la evaluación de la evolución cromática.
+        \item \texttt{parts.csv} y \texttt{part\_categories.csv}: Transforman el código de cada pieza a su categoría funcional, vital para dimensionar la complejidad y tipología estructural de los sets.
+    \end{itemize}
+    \item \textbf{Descripción del dataset analítico construido}: Tras el cruce de tablas y limpieza inicial, el dataset final está compuesto por 1.474.633 registros y 21 variables consolidadas.
+    \item \textbf{Variables más relevantes}:
+    \begin{itemize}
+        \item \texttt{num\_parts} (Numérica continua): Indica el volumen total del set. Funciona como principal medida de escala.
+        \item \texttt{year} (Numérica): Fundamental para trazar el progreso temporal del negocio.
+        \item \texttt{is\_spare} y \texttt{is\_trans} (Booleanas): Determinan si la pieza es de repuesto o transparente, lo que refleja políticas de diseño y empaquetado.
+        \item \texttt{part\_cat\_name} (Categórica): Clasifica la naturaleza de la pieza (ej. \textit{Minifigs, Bricks}).
+    \end{itemize}
+    \item \textbf{Hipótesis iniciales o supuestos de trabajo}: Se asumió que a mayor volumen del set, existe un incremento exponencial en la diversidad de moldes únicos, y que las paletas de colores junto con las cuotas de piezas de repuesto están estrictamente vinculadas a la franquicia.
+    \item \textbf{Nuevos features generados}: \texttt{is\_spare\_num} (conversión a 1/0), \texttt{decade} (agrupación temporal por décadas), \texttt{is\_trans\_num} (conversión a 1/0), \texttt{is\_vintage} (marcador binario para sets pre-2000), y \texttt{part\_ratio} (porcentaje que representa una pieza frente al total del set).
+    \item \textbf{Valores atípicos}: Se implementó el método del Rango Intercuartílico (IQR) sobre la variable \texttt{num\_parts}. El límite superior se ubicó en 2250 piezas, detectándose 139.804 valores atípicos. \textbf{Decisión}: Se conservaron intactos. Dada la naturaleza de los productos LEGO (líneas Architecture o Advanced Models para coleccionistas), eliminarlos supondría una pérdida injustificada de información sobre la gama alta de la marca.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{img/distribucion.png}
+        \caption{Distribución y detección de outliers en la variable \texttt{num\_parts}.}
+    \end{figure}
+    \item \textbf{Datos faltantes}: La columna \texttt{parent\_id} presentó un 64.47\% de nulos; se imputaron con $0$ asumiendo que indican temáticas "raíz". Por otra parte, se detectó un 5.29\% de filas con datos cruzados inexistentes sobre los sets (\texttt{set\_name}, \texttt{year}, etc.). Esta proporción menor fue eliminada (\textit{dropna}) para garantizar la integridad del agrupamiento.
 \end{itemize}
 
 \subsection{Visualizaciones y preguntas de investigación}
+Se elaboró inicialmente una matriz de correlación para sustentar la independencia o colinealidad de los features (se destacó la relación directa entre el año de lanzamiento y el número de piezas, y la total independencia cromática de la variable de transparencia).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{img/matriz.png}
+    \caption{Matriz de correlación de variables cuantitativas y derivadas.}
+\end{figure}
+
 \begin{itemize}
-    \item Preguntas de investigación planteadas.
-    \item Principales hallazgos obtenidos.
-    \item Visualizaciones utilizadas para responder cada pregunta.
+    \item \textbf{Preguntas de investigación y hallazgos:}
+    \begin{enumerate}
+        \item \textbf{¿Cómo evolucionó la diversidad cromática y qué proporción de piezas transparentes se utilizan según la década?} \\
+        \textit{Hallazgos}: Si bien lo opaco domina, se evidencia una fuerte consolidación de las piezas transparentes desde la década de 1990 (auge del espacio y la modernidad), dejando de ser un detalle y transformándose en pilar estructural.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.7\textwidth]{img/preg1.png}
+            \caption{Proporción de piezas transparentes vs. opacas por década.}
+        \end{figure}
+
+        \newpage
+
+        \item \textbf{¿Cuál es la relación real entre el volumen total de un set y su nivel de complejidad?} \\
+        \textit{Hallazgos}: El volumen demanda complejidad ineludiblemente. En los sets más densos no basta con apilar la misma pieza repetidamente, sino que se requiere el uso de cientos de moldes distintos.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.8\textwidth]{img/preg2.png}
+            \caption{Densidad: volumen del set vs. cantidad de piezas únicas.}
+        \end{figure}
+
+        \item \textbf{¿Qué temáticas históricas concentran la mayor densidad de lanzamientos?} \\
+        \textit{Hallazgos}: "Star Wars" y "City" son pilares constantes e ininterrumpidos de la industria, mientras que el resto de las temáticas obedece a ciclos de modas con un pico abrupto de vida corta.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.85\textwidth]{img/preg3.png}
+            \caption{Heatmap: densidad de lanzamientos por temática.}
+        \end{figure}
+
+        \newpage
+
+        \item \textbf{¿Cómo se distribuyen las piezas de repuesto en relación con el tamaño del set y su categoría principal?} \\
+        \textit{Hallazgos}: La generosidad en repuestos depende de la franquicia. Aquellas orientadas al alto detalle (Ninjago o Star Wars) tienen la media y la dispersión más altas por set, en contraste con modelos clásicos.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.75\textwidth]{img/preg4.png}
+            \caption{Distribución de piezas de repuesto en top temáticas.}
+        \end{figure}
+
+        \item \textbf{¿Qué categorías de piezas dominan los sets clasificados como "Gigantes" frente a los "Pequeños"?} \\
+        \textit{Hallazgos}: Los modelos pequeños priorizan ladrillos y minifiguras (buscan jugabilidad). Los modelos gigantes dependen estructuralmente de \textit{Plates} y uniones \textit{Technic} para asegurar la estabilidad interna de la arquitectura.
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\textwidth]{img/preg5.png}
+            \caption{Categorías de piezas dominantes en sets pequeños y gigantes.}
+        \end{figure}
+
+        \newpage
+
+        \item \textbf{¿Existen "clústeres de color" que definan a las franquicias populares?} \\
+        \textit{Hallazgos}: Sí. Existe un clúster de franquicias de tonos oscuros (Star Wars y Batman) que contrasta profundamente con la línea vibrante y saturada (Friends y Super Mario).
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\textwidth]{img/preg6.png}
+            \caption{Paleta cromática dominante por franquicia.}
+        \end{figure}
+    \end{enumerate}
 \end{itemize}
 
 \subsection{Agrupamiento}
 \begin{itemize}
-    \item Variables utilizadas para el clustering y justificación.
-    \item Transformaciones aplicadas (normalización, escalado, etc.).
-    \item Método utilizado para estimar la cantidad de grupos (Elbow, Silhouette, etc.).
-    \item Cantidad de clusters seleccionada y justificación.
-    \item Visualización de los grupos obtenidos.
-    \item Caracterización de cada cluster.
+    \item \textbf{Variables utilizadas para el clustering y justificación}: \texttt{quantity}, \texttt{num\_parts}, \texttt{year}, \texttt{parent\_id}, \texttt{is\_spare\_num}, \texttt{is\_trans\_num}, y \texttt{part\_ratio}. Se eligieron porque capturan simultáneamente el volumen físico, la época de lanzamiento, la estructura familiar y las peculiaridades del molde.
+    \item \textbf{Transformaciones aplicadas}: Escalamiento a través de \texttt{StandardScaler} para homogeneizar los rangos (media 0 y desvío 1), impidiendo que métricas volumétricas (como \texttt{num\_parts}) distorsionaran el cálculo de la distancia euclidiana en el agrupamiento.
+    \item \textbf{Método utilizado para estimar la cantidad de grupos}: Método del Codo (Elbow Method) para optimizar la inercia interna (WCSS).
+    \item \textbf{Cantidad de clusters seleccionada y justificación}: Se determinó un modelo de \textbf{$k=7$}. En la curva de inercia se visualizó que a partir de este punto la ganancia al incrementar los grupos era marginal, equilibrando una óptima separación de los datos sin sobre-segmentar inútilmente.
+    \item \textbf{Visualización de los grupos obtenidos}: El análisis obtuvo una cohesión satisfactoria, alcanzando un \textit{Silhouette Score} global de 0.461.
+    
+    \newpage
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/codo.png}
+        \caption{Diagrama de silueta y fronteras para K-Means ($k=7$).}
+    \end{figure}
+
+    \item \textbf{Caracterización de cada cluster}:
+    \begin{itemize}
+        \item \textbf{Cluster 0}: Sets modernos promedio ($\sim$699 piezas), estrictamente opacos y sin piezas de repuesto contabilizadas.
+        \item \textbf{Cluster 1}: Sets de la última década, dominados en su estructura exclusiva por piezas transparentes y altos niveles de repuestos.
+        \item \textbf{Cluster 2}: Diseños de la era del 2014, definidos estadísticamente por su pertenencia a temáticas con jerarquías (\texttt{parent\_id}) particularmente elevadas.
+        \item \textbf{Cluster 3}: Alta Gama/Gigantes. Superan las 3900 piezas, caracterizándose por altísimas repeticiones numéricas pero con una proporción relativa (\texttt{part\_ratio}) baja debido a su escala masiva.
+        \item \textbf{Cluster 4}: Sets Vintage de los 90s, volumen compacto pero con una inusual altísima proporción (\texttt{part\_ratio}) de ciertas piezas específicas.
+        \item \textbf{Cluster 5}: Sets clásicos antiguos ($\sim$1992, $\sim$304 piezas), perfiles sumamente básicos que omiten piezas funcionales extra y colores especiales.
+        \item \textbf{Cluster 6}: Sets recientes ($\sim$937 piezas) que agrupan de forma pura la distribución exclusiva de las piezas designadas como repuesto (\texttt{is\_spare\_num} = 1).
+    \end{itemize}
+
+    \newpage
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{img/distribucion_2.png}
+        \caption{Distribución de los features originales según el clúster asignado.}
+    \end{figure}
+
 \end{itemize}
 
 \subsection{Conclusiones}
 \begin{itemize}
-    \item Principales hallazgos del análisis.
-    \item Interpretación de los clusters encontrados.
-    \item Posibles aplicaciones o trabajos futuros.
+    \item \textbf{Principales hallazgos del análisis}: La exploración probó empíricamente el giro de estrategia de LEGO. El aumento de volumen en sets modernos no implica apilar los mismos ladrillos básicos; demanda la adición de conexiones complejas (Technic, Plates) e integra piezas con opacidad funcional y márgenes de repuestos que dependen de la meticulosidad de la temática.
+    \item \textbf{Interpretación de los clusters encontrados}: Los clusters delinean la historia del fabricante y su perfilamiento de cliente final. Identifican la separación natural de coleccionistas masivos, consumidores de líneas clásicas y particularidades de embalaje, alejándose de agrupamientos abstractos y narrando una anatomía clara del diseño.
+    \item \textbf{Posibles aplicaciones o trabajos futuros}: Esta segmentación sienta las bases de un sistema analítico que podría utilizarse para optimizar la logística de empaquetado en planta, estimando las cuotas de error y necesidad de repuestos antes del lanzamiento de nuevos sets basándose en la asignación de su prototipo a un clúster específico.
 \end{itemize}

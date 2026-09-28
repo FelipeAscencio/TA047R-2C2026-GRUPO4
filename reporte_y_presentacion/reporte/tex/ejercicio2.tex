@@ -1,42 +1,75 @@
 \section{EJ2: Modelos de Regresión}
 
 \subsection{Descripción del dataset}
-Descripción de registros, columnas, variables destacables y transformaciones realizadas.
+El dataset analizado corresponde a la información de los alojamientos de AirBnB en la ciudad de Madrid, España. Originalmente contaba con 22.708 registros y 90 columnas. 
+
+Para su preparación se aplicaron las siguientes transformaciones y tareas de limpieza:
+\begin{itemize}
+    \item \textbf{Limpieza Inicial:} Se convirtió la variable objetivo (\texttt{price}) de formato texto a numérico, eliminando los registros sin precio definido.
+    \item \textbf{Valores Faltantes:} Se eliminaron las columnas que presentaban más de un 80\% de datos faltantes (ej. \texttt{neighborhood\_overview}). Para el resto de las variables, la imputación de nulos se delegó al pipeline de preprocesamiento (mediana para numéricas y valor más frecuente para categóricas) para evitar fuga de información desde el conjunto de prueba.
+    \item \textbf{Valores Atípicos (Outliers):} Se analizaron variables numéricas clave (\texttt{accommodates}, \texttt{bathrooms}, \texttt{bedrooms}, \texttt{beds}, \texttt{price}). Se calculó un límite superior agresivo ($Q3 + 3 \times IQR$) y se eliminaron los registros que lo superaban (por ejemplo, 626 outliers removidos en \texttt{price}).
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{img/outliers.png}
+        \caption{Cantidad de outliers removidos por variable.}
+    \end{figure}
+    \item \textbf{Ingeniería de Features:} Se eliminaron columnas de métricas redundantes sobre disponibilidad y reseñas. Asimismo, se unificaron variables temporales separadas (años y meses del anfitrión) en una única columna de meses totales (\texttt{hosts\_time\_as\_user\_total\_months} y \texttt{hosts\_time\_as\_host\_total\_months}). Finalmente, se descartaron atributos no predictivos (URLs, IDs y descripciones en texto libre).
+\end{itemize}
+
+\newpage
 
 \subsection{Modelos entrenados}
+Se dividió el dataset en un 80\% para entrenamiento y un 20\% para prueba. Dentro de los modelos, se integró un \texttt{ColumnTransformer} para aplicar \texttt{StandardScaler} a las numéricas y \texttt{OneHotEncoder} a las categóricas.
 
 \subsubsection{Regresión lineal múltiple}
 \begin{itemize}
-    \item Variables utilizadas.
-    \item Evaluación en train/test (MSE, RMSE, otras métricas).
+    \item \textbf{Variables utilizadas:} Todas las variables resultantes del preprocesamiento. Al evaluar la magnitud absoluta de los coeficientes, las características más influyentes dictaminadas por el modelo fueron \texttt{calculated\_host\_listings\_count} (y su variante \texttt{entire\_homes}), junto con ciertas ubicaciones específicas como el barrio Aeropuerto y el tipo de propiedad (ej. \textit{Room in serviced apartment}).
+    \item \textbf{Evaluación en train/test:} 
+    \begin{itemize}
+        \item \textbf{Train:} MAE: 38.21 | MSE: 3034.83 | RMSE: 55.09 | $R^2$: 0.5371
+        \item \textbf{Test:} MAE: 38.17 | MSE: 2991.95 | RMSE: 54.70 | $R^2$: 0.5204
+    \end{itemize}
 \end{itemize}
 
-\subsubsection{Modelo a elección}
+\subsubsection{Modelo a elección: XGBoost Regressor}
 \begin{itemize}
-    \item Justificación y métricas de evaluación.
+    \item \textbf{Justificación:} Se eligió XGBoost por su capacidad nativa para modelar relaciones no lineales e interacciones complejas entre las características de los alojamientos, superando las limitaciones de la regresión lineal tradicional. El entrenamiento se realizó prediciendo el logaritmo del precio (\texttt{log1p}) para mitigar la asimetría, revirtiendo la transformación (\texttt{expm1}) al momento de evaluar.
+    \item \textbf{Optimización:} Se utilizaron 5 particiones (Cross-Validation) mediante \texttt{RandomizedSearchCV}. Los mejores hiperparámetros fueron: \texttt{n\_estimators}=300, \texttt{max\_depth}=6, \texttt{learning\_rate}=0.1, \texttt{subsample}=0.8, \texttt{colsample\_bytree}=0.6, \texttt{reg\_alpha}=1, \texttt{reg\_lambda}=10.
+    \item \textbf{Importancia de variables:} Las más determinantes fueron \texttt{room\_type\_Entire home/apt} (0.437), \texttt{has\_availability\_t} y \texttt{accommodates}.
+    \item \textbf{Métricas de evaluación:}
+    \begin{itemize}
+        \item \textbf{Train:} MAE: 22.02 | MSE: 1288.78 | RMSE: 35.90 | $R^2$: 0.8034
+        \item \textbf{Test:} MAE: 28.91 | MSE: 2066.07 | RMSE: 45.45 | $R^2$: 0.6688
+    \end{itemize}
 \end{itemize}
+
+\newpage
 
 \subsection{Comparación de resultados}
 
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|l|c|c|c|}
+    \begin{tabular}{|l|c|c|c|c|}
         \hline
-        \textbf{Modelo} & \textbf{MSE (Test)} & \textbf{RMSE (Test)} & \textbf{Otra Métrica} \\
+        \textbf{Modelo} & \textbf{MSE (Test)} & \textbf{RMSE (Test)} & \textbf{MAE (Test)} & \textbf{$R^2$ (Test)} \\
         \hline
-        Regresión Lineal & & & \\
+        Regresión Lineal & 2991.95 & 54.70 & 38.17 & 0.5204 \\
         \hline
-        XGBoost & & & \\
-        \hline
-        ... & & & \\
+        XGBoost & 2066.07 & 45.45 & 28.91 & 0.6688 \\
         \hline
     \end{tabular}
     \caption{Resultados obtenidos sobre el conjunto de prueba.}
 \end{table}
 
-\textbf{Análisis de Performance:} ¿Cómo resultó la performance respecto al set de entrenamiento? 
-\textit{Nota: indicar brevemente en qué consiste cada modelo de la tabla.}
+\textbf{Análisis de Performance:} 
+El modelo XGBoost demostró un desempeño claramente superior en capacidad predictiva. Logró reducir el RMSE en casi 10 euros de desvío promedio y elevó la varianza explicada ($R^2$) de un 52\% a un 66.8\%. 
+
+Respecto a la comparación contra el set de entrenamiento, la Regresión Lineal se mantuvo sumamente estable (RMSE Train: 55.09 vs Test: 54.70), indicando que no hay sobreajuste pero padece de un alto sesgo (\textit{underfitting}). En cambio, XGBoost sí presentó una caída de rendimiento entre los datos vistos y no vistos (RMSE Train: 35.90 vs Test: 45.45; $R^2$ Train: 0.80 vs Test: 0.67), evidenciando un grado de sobreajuste (\textit{overfitting}) esperado en ensambles basados en árboles, aunque de todas formas su piso de rendimiento general es sustancialmente mejor que el del modelo lineal.
+
+\textit{Nota: La Regresión Lineal consiste en un enfoque paramétrico que busca el hiperplano que minimiza la suma de errores cuadráticos asumiendo una relación lineal, mientras que XGBoost es un ensamble avanzado de árboles de decisión (Gradient Boosting) que corrige secuencialmente los errores de los árboles previos.}
 
 \subsection{Elección del modelo}
-En base a los resultados obtenidos ¿Qué modelo elegirían para predecir el precio de una propiedad de AirBnB para la ciudad estudiada? ¿Por qué?
+En base a los resultados obtenidos, elegiríamos definitivamente \textbf{XGBoost} para predecir el precio de alquiler en Madrid. 
+
+El motivo de la elección radica en que las relaciones en el mercado inmobiliario rara vez son estrictamente lineales (la relación entre tener 1 o 2 baños no impacta igual que pasar de 4 a 5; la combinación de un barrio premium con un tipo de habitación entera tiene sinergias específicas). XGBoost logra capturar estas interacciones complejas, lo cual se ve directamente reflejado en un error absoluto medio (MAE) de 28.91 euros frente a los 38.17 de la Regresión Lineal, resultando en estimaciones de precio mucho más confiables y útiles para un anfitrión en la vida real.
