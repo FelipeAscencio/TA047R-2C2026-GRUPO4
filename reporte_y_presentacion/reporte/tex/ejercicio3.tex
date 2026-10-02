@@ -462,14 +462,14 @@ XGBoost & 0.86820 \\
 \hline
 Voting & 0.86448 \\
 \hline
-Stacking & 0.86723 \\
+Stacking & 0.86739 \\
 \hline
 \end{tabular}
 \caption{Mejores scores obtenidos por cada modelo en las submissions de Kaggle.}
 \label{tab:kaggle}
 \end{table}
 
-Los resultados muestran que el mayor F1-Score obtenido en Kaggle correspondió a \textbf{Random Forest}, con un valor de \textbf{0.88139}. XGBoost obtuvo 0.86820, mientras que Stacking y Voting alcanzaron 0.86723 y 0.86448 respectivamente. El Árbol de Decisión obtuvo un F1-Score de 0.85000.
+Los resultados muestran que el mayor F1-Score obtenido en Kaggle correspondió a \textbf{Random Forest}, con un valor de \textbf{0.88139}. XGBoost obtuvo 0.86820, mientras que Stacking y Voting alcanzaron 0.86739 y 0.86448 respectivamente. El Árbol de Decisión obtuvo un F1-Score de 0.85000.
 
 Es importante distinguir estos resultados de las métricas obtenidas sobre el conjunto de validación local. Mientras que en la validación local el mayor F1 correspondió a Stacking (0.8707), en las predicciones evaluadas por Kaggle Random Forest obtuvo el mayor score (0.88139). Esta diferencia muestra que el comportamiento de los modelos puede variar entre el conjunto de validación utilizado durante el desarrollo y el conjunto de datos utilizado por la competencia.
 
@@ -546,7 +546,7 @@ A partir de los resultados obtenidos tanto sobre el conjunto de validación loca
 
     \item La utilización de Hard Voting produjo un resultado competitivo, aunque su F1 de validación (0.8680) y su score de Kaggle (0.86448) fueron inferiores a los obtenidos por Random Forest en la competencia.
 
-    \item El Stacking obtuvo el mejor resultado durante la evaluación local, pero su score de Kaggle fue 0.86723. Esto evidencia que un mejor resultado sobre el conjunto de validación utilizado durante el desarrollo no necesariamente implica un mejor resultado sobre el conjunto de test de la competencia.
+    \item El Stacking obtuvo el mejor resultado durante la evaluación local, pero su score de Kaggle fue 0.86739. Esto evidencia que un mejor resultado sobre el conjunto de validación utilizado durante el desarrollo no necesariamente implica un mejor resultado sobre el conjunto de test de la competencia.
 
     \item La partición utilizada destinó el 33\% de los datos al entrenamiento. Un experimento futuro debería analizar una partición con mayor cantidad de datos de entrenamiento, manteniendo una validación adecuada y estratificada.
 \end{itemize}

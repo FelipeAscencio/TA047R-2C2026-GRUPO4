@@ -14,6 +14,6 @@ El objetivo es desarrollar modelos de clasificación para predecir la cancelaci�
 | **Semana 4** | Elías, Cuba | Hacer "XGBoost" |
 | **Semana 5** | Juan Pablo, Pessat Zarate | Hacer "Ensamble Voting" |
 | **Semana 6** | Naia, Cuní i Mendieta | Hacer "Ensamble Stacking" |
-| **Semana 7** | Todos | Revisión de los 2 mejores modelos y entrega final de los mismos |
+| **Semana 7** | Todos | Revisión de las 2 mejores predicciones y entrega final de las mismas |
 
-> **Nota importante:** Dentro de la carpeta correspondiente a cada semana, se encuentra el archivo de salida `.csv` con la mejor predicción (submission) generada por dicho modelo.
+> **Nota importante:** Dentro de la carpeta correspondiente a cada semana, se encuentra el archivo de salida `.zip` con la mejor predicción (submission) generada por dicho modelo.
