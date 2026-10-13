@@ -4,11 +4,11 @@
 
 \begin{itemize}
     \item \textbf{Felipe (apertura):} Slides 1 y 2 -- 0:30 min.
-    \item \textbf{Catarina:} Slide 3 -- 2:30 min.
-    \item \textbf{Elías:} Slide 4 -- 2:30 min.
-    \item \textbf{Juan Pablo:} Slide 5 -- 2:30 min.
-    \item \textbf{Naia:} Slides 6 y 7 -- 2:30 min.
-    \item \textbf{Felipe (cierre):} Slides 8 a 11 -- 2:00 min.
+    \item \textbf{Catarina:} Slide 3 y 4 -- 2:30 min.
+    \item \textbf{Elías:} Slide 5 -- 2:30 min.
+    \item \textbf{Juan Pablo:} Slide 6 -- 2:30 min.
+    \item \textbf{Naia:} Slides 7 y 8 -- 2:30 min.
+    \item \textbf{Felipe (cierre):} Slides 9 a 12 -- 2:00 min.
 \end{itemize}
 
 \noindent
@@ -47,15 +47,17 @@
 \textit{Objetivo: presentar la pregunta elegida, el enfoque y los principales hallazgos del análisis exploratorio.}
 
 \begin{itemize}
-    \item \textbf{Slide 3 -- ¿Cuándo pasó la transparencia a ser parte del diseño LEGO? (2 min 30 s):}
+    \item \textbf{Slides 3 y 4 -- ¿Cómo evolucionó la diversidad cromática de LEGO y qué proporción de piezas transparentes se utilizan según la década? (2 min 30 s):}
 
-    ``Para el primer ejercicio trabajamos con datos de LEGO de Rebrickable. Entre las preguntas de investigación que planteamos, elegimos una que nos pareció interesante: ¿cuándo pasó la transparencia a ser parte del diseño LEGO?
+    ``Para el primer ejercicio trabajamos con datos de LEGO de Rebrickable. Entre las preguntas de investigación que planteamos, elegimos una que nos pareció interesante: ¿Cómo evolucionó la diversidad cromática de LEGO y qué proporción de piezas transparentes se utilizan según la década?
 
     Para responderla, integramos la información de los sets con datos de colores, piezas y categorías. Después, relacionamos la transparencia de las piezas con la década de lanzamiento.
 
-    El principal hallazgo fue que las piezas opacas dominan históricamente, mientras que las transparentes se consolidan a partir de la década de 1990.
+    El principal hallazgo fue que las piezas opacas dominan históricamente, mientras que las transparentes empiezan a ganar mayor presencia a partir de la década de 1990.
 
-    La visualización resume esta evolución: antes predominaban las piezas opacas; a partir de los años noventa, la transparencia empezó a tener una presencia más consolidada. Nuestra interpretación es que pasó de ser un detalle puntual a convertirse en un recurso más integrado al diseño de los sets.
+    La visualización resume esta evolución: en las primeras décadas, la proporción de piezas transparentes era menor. A partir de los años noventa, comienza a crecer y se mantiene una presencia mayor en las décadas siguientes, aunque las piezas opacas siguen siendo claramente predominantes.
+
+    Nuestra interpretación es que las piezas transparentes fueron adquiriendo un papel más relevante en el diseño de los sets a lo largo del tiempo.
 
     Es importante aclarar que esta lectura describe un patrón histórico en los datos; no significa que las piezas opacas hayan dejado de ser predominantes.
 
@@ -79,7 +81,7 @@
 \textit{Objetivo: explicar los perfiles encontrados y qué utilidad tienen, sin enumerar todos los clústeres.}
 
 \begin{itemize}
-    \item \textbf{Slide 4 -- El clustering encontró perfiles interpretables (2 min 30 s):}
+    \item \textbf{Slide 5 -- El clustering encontró perfiles interpretables (2 min 30 s):}
 
     ``Para complementar el análisis exploratorio, aplicamos K-Means con siete grupos. El coeficiente de Silhouette global fue de 0,461.
 
@@ -111,7 +113,7 @@
 \textit{Objetivo: justificar la elección de XGBoost con resultados de test.}
 
 \begin{itemize}
-    \item \textbf{Slide 5 -- XGBoost fue claramente superior en test (2 min 30 s):}
+    \item \textbf{Slide 6 -- XGBoost fue claramente superior en test (2 min 30 s):}
 
     ``En el segundo ejercicio buscamos estimar los precios de alojamientos de Airbnb en Madrid.
 
@@ -143,7 +145,7 @@
 \textit{Objetivo: explicar una decisión relevante del ejercicio 2 e introducir el problema de clasificación del ejercicio 3.}
 
 \begin{itemize}
-    \item \textbf{Slide 6 -- Madrid: muchos atributos y precios asimétricos (1 min 40 s):}
+    \item \textbf{Slide 7 -- Madrid: muchos atributos y precios asimétricos (1 min 40 s):}
 
     ``El dataset original de Madrid tenía 22.708 alojamientos y 90 columnas. Una particularidad relevante era la cantidad de atributos disponibles para describir cada alojamiento y la asimetría de la variable precio.
 
@@ -155,7 +157,7 @@
 
     El aprendizaje es que las decisiones de preprocesamiento pueden tener un impacto importante en la calidad y la interpretación de los resultados.''
 
-    \item \textbf{Slide 7 -- Validación local del ejercicio 3 (50 s):}
+    \item \textbf{Slide 8 -- Validación local del ejercicio 3 (50 s):}
 
     ``En el tercer ejercicio buscamos predecir si una reserva hotelera iba a cancelarse. Comparamos varios clasificadores y usamos el F1-Score como métrica principal.
 
@@ -175,7 +177,7 @@
 \textit{Objetivo: mostrar el resultado más importante del ejercicio 3 y cerrar con los aprendizajes generales.}
 
 \begin{itemize}
-    \item \textbf{Slide 8 -- Random Forest ganó en Kaggle (35 s):}
+    \item \textbf{Slide 9 -- Random Forest ganó en Kaggle (35 s):}
 
     ``El resultado más interesante fue que el mejor modelo en nuestra validación local no fue el que obtuvo la mejor entrega privada en Kaggle.
 
@@ -183,19 +185,19 @@
 
     Esto nos mostró que no alcanza con elegir al ganador de una única validación: también importa comprobar cómo se sostiene el resultado frente a datos ocultos.''
 
-    \item \textbf{Slide 9 -- Sobreajuste y Voting (30 s):}
+    \item \textbf{Slide 10 -- Sobreajuste y Voting (30 s):}
 
     ``También vimos que Random Forest obtuvo un F1 de 0,9851 en entrenamiento y de 0,8632 en validación, una brecha importante que evidencia sobreajuste.
 
     Además, Voting obtuvo un F1 local de 0,8680 y no superó a los mejores modelos individuales. Por eso aprendimos que sumar modelos o aumentar la complejidad no garantiza una mejora.''
 
-    \item \textbf{Slide 10 -- Conclusiones y aprendizajes (35 s):}
+    \item \textbf{Slide 11 -- Conclusiones y aprendizajes (35 s):}
 
     ``Nos llevamos tres aprendizajes: primero, explorar los datos para encontrar patrones que tengan una interpretación concreta; segundo, comparar modelos con métricas adecuadas; y tercero, validar con rigor para comprobar si los resultados generalizan.
 
     Si repitiéramos el trabajo, reservaríamos más datos para entrenar en el ejercicio 3 y probaríamos otras estrategias de codificación, manteniendo una validación adecuada.''
 
-    \item \textbf{Slide 11 -- Cierre (20 s):}
+    \item \textbf{Slide 12 -- Cierre (20 s):}
 
     ``En definitiva, la mejor decisión no siempre es elegir el modelo más complejo, sino elegir la estrategia que responde a una pregunta concreta y se sostiene frente a datos nuevos.
 
