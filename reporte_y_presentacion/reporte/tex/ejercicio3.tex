@@ -441,18 +441,18 @@ Por lo tanto, aunque un modelo pueda obtener un F1 elevado sobre entrenamiento, 
 
 \newpage
 
-\subsubsection{Submissions realizadas en Kaggle}
+\subsubsection{Submissions realizadas en Kaggle (Fase Pre-cierre)}
 
-Para cada uno de los cinco modelos se generó una predicción sobre el conjunto de test y se realizó una submission en la competencia de Kaggle. La métrica utilizada por la competencia es el F1-Score.
+Para cada uno de los cinco modelos se generó una predicción sobre el conjunto de test y se realizó una submission en la competencia de Kaggle. Los scores evaluados en esta etapa corresponden al \textit{Public Leaderboard}, el cual utiliza solo una fracción de los datos de prueba y se encuentra visible durante la fase activa de la competencia.
 
-Los mejores scores obtenidos para cada uno de los modelos fueron:
+Los mejores scores públicos obtenidos para cada uno de los modelos fueron:
 
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{|l|c|}
 \hline
-\textbf{Modelo} & \textbf{F1-Score en Kaggle} \\
+\textbf{Modelo} & \textbf{F1-Score Público (Kaggle)} \\
 \hline
 Árbol de Decisión & 0.85000 \\
 \hline
@@ -465,15 +465,13 @@ Voting & 0.86448 \\
 Stacking & 0.86739 \\
 \hline
 \end{tabular}
-\caption{Mejores scores obtenidos por cada modelo en las submissions de Kaggle.}
-\label{tab:kaggle}
+\caption{Mejores scores públicos obtenidos por cada modelo antes del cierre de la competencia.}
+\label{tab:kaggle_public}
 \end{table}
 
-Los resultados muestran que el mayor F1-Score obtenido en Kaggle correspondió a \textbf{Random Forest}, con un valor de \textbf{0.88139}. XGBoost obtuvo 0.86820, mientras que Stacking y Voting alcanzaron 0.86739 y 0.86448 respectivamente. El Árbol de Decisión obtuvo un F1-Score de 0.85000.
+Los resultados preliminares mostraron que el mayor F1-Score público correspondió a \textbf{Random Forest}, con un valor de \textbf{0.88139}. XGBoost obtuvo 0.86820, mientras que Stacking y Voting alcanzaron 0.86739 y 0.86448 respectivamente. El Árbol de Decisión obtuvo un F1-Score de 0.85000.
 
-Es importante distinguir estos resultados de las métricas obtenidas sobre el conjunto de validación local. Mientras que en la validación local el mayor F1 correspondió a Stacking (0.8707), en las predicciones evaluadas por Kaggle Random Forest obtuvo el mayor score (0.88139). Esta diferencia muestra que el comportamiento de los modelos puede variar entre el conjunto de validación utilizado durante el desarrollo y el conjunto de datos utilizado por la competencia.
-
-En consecuencia, para el análisis final se consideran ambos resultados: las métricas de validación permiten comparar los modelos durante el desarrollo, mientras que el score de Kaggle permite observar su comportamiento sobre el conjunto de test de la competencia.
+Es importante distinguir estos resultados de las métricas obtenidas sobre el conjunto de validación local. Mientras que en la validación local el mayor F1 correspondió a Stacking (0.8707), en las predicciones evaluadas públicamente por Kaggle, Random Forest obtuvo el mayor score (0.88139). Esta diferencia evidenció, durante la fase de desarrollo, que el comportamiento de los modelos variaba al enfrentarse a los datos de la competencia.
 
 \subsection{Análisis de las variables relevantes}
 
@@ -527,7 +525,7 @@ El experimento sugiere que una combinación de modelos no necesariamente mejora 
 
 \subsection{Conclusiones}
 
-A partir de los resultados obtenidos tanto sobre el conjunto de validación local como sobre las submissions realizadas en Kaggle, se pueden establecer las siguientes conclusiones:
+A partir de los resultados obtenidos tanto sobre el conjunto de validación local como sobre las submissions evaluadas en el \textit{Public Leaderboard} de Kaggle, se establecieron las siguientes conclusiones previas al cierre de la competencia:
 
 \begin{itemize}
     \item En la evaluación sobre el conjunto de validación local, el mayor F1-Score correspondió al \textbf{Stacking}, con un valor de \textbf{0.8707}. XGBoost y Voting obtuvieron valores muy cercanos, de 0.8681 y 0.8680 respectivamente.
@@ -550,6 +548,36 @@ A partir de los resultados obtenidos tanto sobre el conjunto de validación loca
 
     \item La partición utilizada destinó el 33\% de los datos al entrenamiento. Un experimento futuro debería analizar una partición con mayor cantidad de datos de entrenamiento, manteniendo una validación adecuada y estratificada.
 \end{itemize}
+
+\subsection{Resultados Finales (Post-cierre de competencia)}
+
+Al finalizar la competencia, Kaggle evaluó las predicciones sobre la porción restante del conjunto de test (\textit{Private Leaderboard}), la cual se mantuvo oculta durante toda la fase de desarrollo. Este score privado es el que determina la posición definitiva y real en la competencia.
+
+Para esta evaluación final, el equipo seleccionó las dos mejores entregas (\textit{submissions}) basándose en el gran rendimiento sostenido del modelo Random Forest durante la fase pública. Los resultados definitivos, comparando el desempeño pre-cierre (público) y post-cierre (privado), fueron los siguientes:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Archivo de Submission} & \textbf{Score Público (Pre-cierre)} & \textbf{Score Privado (Post-cierre)} \\
+\hline
+\texttt{rf\_submission\_elias.csv} & 0.87794 & 0.87815 \\
+\hline
+\texttt{rf\_submission\_feli.csv} & \textbf{0.88139} & \textbf{0.88016} \\
+\hline
+\end{tabular}
+\caption{Comparación de scores finales (Public vs. Private) en Kaggle para las entregas seleccionadas.}
+\label{tab:kaggle_final}
+\end{table}
+
+\newpage
+
+Los resultados demuestran que el rendimiento de los modelos se mantuvo sumamente estable al ser evaluados sobre el porcentaje del dataset que faltaba. 
+
+La entrega \texttt{rf\_submission\_feli.csv} sufrió una reducción mínima al pasar del conjunto público al privado (de 0.88139 a 0.88016), pero se consolidó como el mejor modelo definitivo. Por otro lado, la entrega \texttt{rf\_submission\_elias.csv} demostró una ligera mejora sobre los datos privados (pasando de 0.87794 a 0.87815).
+
+Esta mínima variación entre el \textit{Public} y el \textit{Private Score} confirma que los modelos de Random Forest seleccionados no sufrieron de sobreajuste (\textit{overfitting}) hacia el subconjunto de datos público. El acople exitoso entre ambas fases ratifica la robustez de las decisiones de preprocesamiento, ajuste de hiperparámetros y validación cruzada tomadas durante el ciclo de trabajo.
 
 \subsection{Trabajos futuros}
 
