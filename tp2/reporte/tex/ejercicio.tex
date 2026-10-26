@@ -1,3 +1,383 @@
 \section{Reseñas de Amazon en español}
 
-X.
+% ============================================================
+% INTRODUCCIÓN
+% ============================================================
+
+\subsection{Introducción}
+
+% TODO: Describir brevemente el problema a resolver.
+% Explicar que se busca clasificar reseñas de productos de Amazon
+% en español según su sentimiento.
+
+% TODO: Describir las tres clases:
+% - Negativa (0)
+% - Neutra (1)
+% - Positiva (2)
+
+% TODO: Describir brevemente el dataset:
+% - Cantidad de registros
+% - Cantidad de columnas
+% - Variables disponibles
+% - Particularidades relevantes
+
+% TODO: Describir brevemente las técnicas exploradas,
+% pruebas realizadas y modificaciones efectuadas sobre los datos.
+
+% TODO: Detallar cualquier implementación propia realizada
+% por el equipo.
+
+% TODO: Detallar las técnicas de preprocesamiento utilizadas:
+% - Limpieza del texto
+% - Tratamiento de nulos
+% - Normalización
+% - etc.
+
+% TODO: Listar las hipótesis o supuestos considerados durante
+% el desarrollo del trabajo.
+
+
+% ============================================================
+% ANÁLISIS EXPLORATORIO Y PREPROCESAMIENTO
+% ============================================================
+
+\subsection{Análisis exploratorio y preprocesamiento}
+
+% TODO: Presentar los principales resultados del análisis
+% exploratorio realizado sobre las reseñas.
+
+% TODO: Incorporar las visualizaciones que resulten relevantes.
+
+% TODO: Explicar la distribución de las tres clases.
+
+% TODO: Explicar las decisiones tomadas durante el
+% preprocesamiento del texto.
+
+% TODO: Explicar las representaciones utilizadas:
+% - Bag of Words
+% - TF-IDF
+% - Embeddings, si corresponde
+
+
+% ============================================================
+% REPRESENTACIONES DEL TEXTO
+% ============================================================
+
+\subsection{Representaciones del texto}
+
+% TODO: Explicar la representación Bag of Words utilizada.
+
+% TODO: Indicar los principales hiperparámetros del vectorizador.
+
+% TODO: Explicar la segunda representación utilizada
+% (TF-IDF, Word2Vec, FastText, embeddings, etc.).
+
+% TODO: Comparar brevemente ambas representaciones y
+% justificar las decisiones tomadas.
+
+
+% ============================================================
+% CUADRO DE RESULTADOS
+% ============================================================
+
+\subsection{Cuadro de resultados}
+
+% TODO: Completar con los resultados finales obtenidos
+% en el conjunto de TEST y en Kaggle.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabularx}{\textwidth}{|X|c|c|c|c|c|}
+        \hline
+        \textbf{Modelo} &
+        \textbf{F1-Test} &
+        \textbf{Precision-Test} &
+        \textbf{Recall-Test} &
+        \textbf{Métrica X} &
+        \textbf{Kaggle} \\
+        \hline
+
+        Bayes Naive &
+        TODO &
+        TODO &
+        TODO &
+        TODO &
+        TODO \\
+        \hline
+
+        Random Forest &
+        TODO &
+        TODO &
+        TODO &
+        TODO &
+        TODO \\
+        \hline
+
+        XGBoost &
+        TODO &
+        TODO &
+        TODO &
+        TODO &
+        TODO \\
+        \hline
+
+        Red Neuronal &
+        TODO &
+        TODO &
+        TODO &
+        TODO &
+        TODO \\
+        \hline
+
+        Ensamble &
+        TODO &
+        TODO &
+        TODO &
+        TODO &
+        TODO \\
+        \hline
+
+    \end{tabularx}
+    \caption{Comparación del desempeño de los modelos desarrollados.}
+    \label{tab:resultados_modelos}
+\end{table}
+
+% TODO: Indicar cuál fue seleccionado como mejor predictor
+% del trabajo práctico y justificar la elección.
+
+
+% ============================================================
+% DESCRIPCIÓN DE MODELOS
+% ============================================================
+
+\subsection{Descripción de modelos}
+
+% ------------------------------------------------------------
+% BAYES NAIVE
+% ------------------------------------------------------------
+
+\subsubsection{Bayes Naive}
+
+% TODO: Explicar brevemente el funcionamiento del modelo.
+
+% TODO: Indicar la representación del texto utilizada.
+
+% TODO: Indicar los hiperparámetros seleccionados.
+
+% TODO: Describir el entrenamiento.
+
+% TODO: Presentar los resultados obtenidos.
+
+% TODO: Justificar las decisiones tomadas.
+
+
+% ------------------------------------------------------------
+% RANDOM FOREST
+% ------------------------------------------------------------
+
+\subsubsection{Random Forest}
+
+% TODO: Explicar brevemente el funcionamiento del modelo.
+
+% TODO: Indicar la representación del texto utilizada.
+
+% TODO: Indicar los hiperparámetros seleccionados.
+
+% TODO: Describir el entrenamiento.
+
+% TODO: Presentar los resultados obtenidos.
+
+% TODO: Justificar las decisiones tomadas.
+
+
+% ------------------------------------------------------------
+% XGBOOST
+% ------------------------------------------------------------
+
+\subsubsection{XGBoost}
+
+% TODO: Explicar brevemente el funcionamiento del modelo.
+
+% TODO: Indicar la representación del texto utilizada.
+
+% TODO: Indicar los hiperparámetros seleccionados.
+
+% TODO: Describir el entrenamiento.
+
+% TODO: Presentar los resultados obtenidos.
+
+% TODO: Justificar las decisiones tomadas.
+
+
+% ------------------------------------------------------------
+% RED NEURONAL
+% ------------------------------------------------------------
+
+\subsubsection{Red Neuronal}
+
+% TODO: Explicar brevemente la arquitectura implementada.
+
+% TODO: Indicar la representación/tokenización utilizada.
+
+% TODO: Detallar:
+% - Cantidad de capas
+% - Cantidad de neuronas
+% - Funciones de activación
+% - Optimizador
+% - Learning rate
+% - Batch size
+% - Cantidad de épocas
+% - Early stopping, si corresponde
+% - Otros hiperparámetros relevantes
+
+% TODO: Justificar la elección de la arquitectura.
+
+% TODO: Presentar los resultados obtenidos.
+
+% TODO: Explicar las pruebas realizadas y las modificaciones
+% efectuadas sobre la arquitectura.
+
+
+% ------------------------------------------------------------
+% ENSAMBLE
+% ------------------------------------------------------------
+
+\subsubsection{Ensamble}
+
+% TODO: Indicar cuáles fueron los modelos utilizados
+% para construir el ensamble.
+
+% TODO: Explicar la estrategia de ensamble utilizada.
+
+% TODO: Indicar los hiperparámetros/configuración seleccionada.
+
+% TODO: Explicar cómo se seleccionaron los modelos integrantes.
+
+% TODO: Presentar los resultados obtenidos.
+
+% TODO: Comparar el desempeño del ensamble contra los
+% modelos individuales.
+
+
+% ============================================================
+% MEJOR MODELO
+% ============================================================
+
+\subsection{Mejor modelo}
+
+% TODO: Describir en detalle el modelo seleccionado como
+% mejor predictor de todo el TP.
+
+% TODO: Explicar por qué fue seleccionado.
+
+% TODO: Presentar sus hiperparámetros definitivos.
+
+% TODO: Comparar su desempeño en TEST y Kaggle.
+
+% TODO: Explicar las principales ventajas y limitaciones
+% observadas.
+
+
+% ============================================================
+% TÉCNICAS ADICIONALES
+% ============================================================
+
+\subsection{Técnicas y algoritmos adicionales}
+
+% TODO: Indicar si se probaron técnicas o algoritmos
+% adicionales a los solicitados en el TP2.
+
+% TODO: Explicar brevemente cuáles fueron y por qué
+% fueron explorados.
+
+% TODO: Indicar si mejoraron o no los resultados.
+
+% Si no se realizaron experimentos adicionales:
+% "No se exploraron técnicas o algoritmos adicionales
+% a los solicitados en el enunciado."
+
+
+% ============================================================
+% CONCLUSIONES GENERALES
+% ============================================================
+
+\subsection{Conclusiones generales}
+
+% TODO: Presentar las conclusiones generales del TP.
+
+% TODO: Explicar los principales aspectos observados
+% sobre los datos.
+
+% TODO: Explicar los principales resultados obtenidos.
+
+\subsubsection{Análisis exploratorio}
+
+% TODO: ¿Fue útil realizar un análisis exploratorio de los datos?
+
+\subsubsection{Impacto del preprocesamiento}
+
+% TODO: ¿Las tareas de preprocesamiento ayudaron a mejorar
+% la performance de los modelos?
+
+% TODO: ¿El preprocesamiento afectó la capacidad del modelo
+% para clasificar correctamente las tres clases por igual?
+
+
+\subsubsection{Comparación de modelos}
+
+% TODO: ¿Cuál obtuvo el mejor desempeño en TEST?
+
+% TODO: ¿Cuál obtuvo el mejor desempeño en Kaggle?
+
+% TODO: ¿Cuál fue el modelo más sencillo de entrenar
+% y más rápido?
+
+% TODO: ¿Resultó útil en relación al desempeño obtenido?
+
+
+\subsubsection{Representaciones del texto}
+
+% TODO: ¿Qué representación del texto resultó más efectiva?
+
+% Comparar:
+% - BoW
+% - TF-IDF
+% - Embeddings, si corresponde
+
+% TODO: Justificar por qué una representación resultó
+% más efectiva que las demás.
+
+
+\subsubsection{Aplicabilidad del modelo}
+
+% TODO: ¿Es posible utilizar el mejor modelo de forma productiva?
+
+% TODO: Analizar ventajas, limitaciones y posibles
+% requerimientos para una implementación real.
+
+
+\subsubsection{Trabajo futuro}
+
+% TODO: Indicar qué otras opciones se hubiesen explorado
+% y quedaron fuera del alcance del trabajo.
+
+% TODO: Indicar posibles mejoras:
+% - Nuevas representaciones
+% - Nuevas arquitecturas
+% - Ajuste de hiperparámetros
+% - Mayor cantidad de datos
+% - Transformers
+% - BETO
+% - etc.
+
+
+% ============================================================
+% TAREAS REALIZADAS
+% ============================================================
+
+\subsection{Tareas Realizadas}
+
+% La distribución de tareas y horas se presenta
+% en la sección correspondiente del informe.
