@@ -1,0 +1,13 @@
+{
+  "colsample_bytree": 0.6238152794334478,
+  "gamma": 1.7602534969915447,
+  "min_child_weight": 4,
+  "reg_alpha": 0.0036618192203924276,
+  "reg_lambda": 5.529073188281502,
+  "subsample": 0.6298202574719083,
+  "learning_rate": 0.1662,
+  "max_depth": 5,
+  "n_estimators": 540,
+  "representacion": "TF-IDF (1,2) + pesos balanceados",
+  "pesos_balanceados": true
+}
