@@ -1,0 +1,29 @@
+{
+    "modelo": "dccuchile/bert-base-spanish-wwm-cased",
+    "mejores_hiperparametros": {
+        "learning_rate": 5e-05,
+        "weight_decay": 0.05,
+        "warmup_ratio": 0.06
+    },
+    "mejor_f1_macro_busqueda": 0.7012,
+    "exploracion": [
+        {
+            "learning_rate": 2e-05,
+            "weight_decay": 0.01,
+            "warmup_ratio": 0.1,
+            "val_f1_macro": 0.6944
+        },
+        {
+            "learning_rate": 3e-05,
+            "weight_decay": 0.01,
+            "warmup_ratio": 0.1,
+            "val_f1_macro": 0.6976
+        },
+        {
+            "learning_rate": 5e-05,
+            "weight_decay": 0.05,
+            "warmup_ratio": 0.06,
+            "val_f1_macro": 0.7012
+        }
+    ]
+}

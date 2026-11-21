@@ -20,3 +20,5 @@
 *.lot
 *.lof
 *.atfi
+tp2/modelos/semana5_roberta_modelo.pt
+tp2/modelos/semana5_beto_model.pt
