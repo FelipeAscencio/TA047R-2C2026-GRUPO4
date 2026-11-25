@@ -113,7 +113,7 @@
     \renewcommand{\arraystretch}{1.5}
     \begin{tabular}{cc}
         \textbf{Grupo 4:} & Los linces \\
-        \textbf{Tutor:} & A confirmar \\
+        \textbf{Tutor:} & Axel Perez Machado \\
     \end{tabular}
 \end{center}
 \end{center}
