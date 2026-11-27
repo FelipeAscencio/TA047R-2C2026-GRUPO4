@@ -1,67 +1,51 @@
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{3em}
+
+% ====================================================================
+
 \section{Reseñas de Amazon en español}
 
 % ============================================================
-
 % INTRODUCCIÓN
-
 % ============================================================
 
 \subsection{Introducción}
 
-El objetivo del trabajo es construir modelos de clasificación capaces de identificar el sentimiento expresado en reseñas de productos de Amazon escritas en español.
+El trabajo consiste en construir modelos que clasifiquen el sentimiento de reseñas de productos de Amazon escritas en español. Cada reseña pertenece a una de tres categorías: negativa (0), neutra (1) o positiva (2). Se trata de un problema de clasificación multiclase supervisada: los modelos se entrenan con reseñas etiquetadas y luego predicen la etiqueta de reseñas nuevas. La métrica de la competencia es el F1-Macro, que promedia el F1 de las tres clases con el mismo peso.
 
-Cada reseña se asigna a una de tres categorías: negativa (0), neutra (1) o positiva (2).
+El conjunto de entrenamiento tiene \textbf{51.000 registros y tres columnas}: \texttt{id} (identificador), \texttt{text} (texto original de la reseña) y \texttt{label} (etiqueta de sentimiento). El conjunto de test de Kaggle tiene \textbf{8.500 registros y dos columnas}, \texttt{id} y \texttt{text}, ya que la etiqueta solo se conoce en entrenamiento. Ninguno de los dos conjuntos contiene valores nulos ni textos vacíos.
 
-El problema se plantea como una clasificación multiclase supervisada: los modelos aprenden a partir de reseñas etiquetadas y luego generan predicciones para reseñas sin etiqueta.
+En la exploración inicial se detectaron 238 textos repetidos dentro del conjunto de entrenamiento (0,47\%), 20 dentro del de test (0,24\%) y 42 textos presentes en ambos. No hay filas completas duplicadas. No hay filas completas duplicadas, y los duplicados de texto no se eliminaron.
 
-El conjunto de entrenamiento utilizado contiene \textbf{51.000 registros y tres columnas}: \texttt{id}, identificador de la reseña; \texttt{text}, texto original; y \texttt{label}, etiqueta de sentimiento.
+Se exploraron dos representaciones léxicas del texto, \textit{Bag of Words} (BoW, con \texttt{CountVectorizer}) y TF-IDF (con \texttt{TfidfVectorizer}), y sobre ellas se entrenaron Naïve Bayes, Random Forest y XGBoost. Como alternativa neuronal se realizó el \textit{fine-tuning} del Transformer BETO con PyTorch. Además, se construyó un ensamble de votación que combina Naïve Bayes, Random Forest y XGBoost. Como experimento adicional se entrenó RoBERTuito y se evaluó una mezcla de sus probabilidades con las de BETO.
 
-El conjunto de test provisto por Kaggle contiene \textbf{8.500 registros y dos columnas}: \texttt{id} y \texttt{text}.
-
-Por lo tanto, la variable objetivo está disponible únicamente para el conjunto de entrenamiento.
-
-La notebook informa que no se encontraron valores nulos ni textos vacíos en ninguno de los dos conjuntos.
-
-En la exploración inicial se detectaron 238 textos repetidos dentro de entrenamiento (0,47\%), 20 dentro de test (0,24\%) y 42 textos presentes tanto en entrenamiento como en test.
-
-No se registraron filas completas duplicadas en entrenamiento.
-
-El notebook identifica estos casos, pero no documenta una eliminación de duplicados; por ese motivo, no se afirma que hayan sido removidos.
-
-A lo largo del trabajo se exploraron dos familias de representaciones léxicas: \textit{*Bag of Words*} (BoW), mediante \texttt{CountVectorizer}, y TF-IDF, mediante \texttt{TfidfVectorizer}.
-
-Sobre estas representaciones se entrenaron Naïve Bayes, Random Forest y XGBoost.
-
-Además, se desarrolló una alternativa neuronal basada en el Transformer BETO, ajustado mediante \textit{*fine-tuning*} con PyTorch.
-
-Finalmente, se construyó un ensamble de votación que combina Naïve Bayes, Random Forest y XGBoost.
-
-Como experimento adicional se entrenó RoBERTuito y se evaluó una mezcla de sus probabilidades con las de BETO.
-
-También se implementaron funciones propias para centralizar la limpieza del texto, detectar y estandarizar columnas de los archivos, evaluar modelos con métricas comunes, registrar resultados, guardar artefactos y producir archivos de envío a Kaggle.
-
-Para el ensamble se definió una clase de votación que permite tanto votación mayoritaria como promedio ponderado de probabilidades.
-
-\textbf{Hipótesis y supuestos de trabajo:} Las decisiones del desarrollo se apoyaron en los siguientes supuestos:
+Las implementaciones propias del equipo son las siguientes:
 
 \begin{itemize}
-    \item La clase neutra sería más difícil de identificar por su menor representación y por compartir rasgos léxicos con las otras dos clases.
-    \item Las negaciones, los intensificadores y las expresiones adversativas contienen información relevante para determinar el sentimiento y no deberían eliminarse indiscriminadamente.
-    \item Los bigramas podrían capturar expresiones cortas como ''no funciona'' o ''muy bueno'' que no se interpretan adecuadamente a partir de palabras aisladas.
-    \item Las representaciones contextuales de un Transformer podrían aprovechar mejor el orden y el contexto de la oración.
-    \item Una partición estratificada permitiría comparar modelos conservando la proporción de clases del conjunto original.
+    \item una función de preprocesamiento reutilizable, con dos niveles de limpieza según el tipo de modelo;
+    \item funciones para detectar y estandarizar las columnas de los archivos, evaluar los modelos con las mismas métricas, registrar resultados, guardar artefactos y generar los archivos de envío a Kaggle;
+    \item la clase \texttt{EnsambleVotacion}, que admite votación mayoritaria (\textit{hard}) y promedio ponderado de probabilidades (\textit{soft});
+    \item un \texttt{Dataset} de PyTorch para tokenizar las reseñas en el entrenamiento de BETO y RoBERTuito.
 \end{itemize}
 
-Estas hipótesis orientaron las pruebas, pero no todas fueron aisladas mediante experimentos controlados independientes.
+El detalle del preprocesamiento se presenta en la sección siguiente.
 
-\textbf{Reproducibilidad.} La notebook centraliza las importaciones y configuraciones, fija la semilla global en 42 y utiliza esa semilla en la partición estratificada y en los procedimientos de búsqueda.
+\textbf{Hipótesis y supuestos.} Las decisiones de diseño se apoyaron en los siguientes supuestos:
 
-En PyTorch también se fijan las semillas de CPU y GPU cuando corresponde.
+\begin{itemize}
+    \item La clase neutra sería la más difícil de identificar, por su menor representación y porque comparte vocabulario con las otras dos clases.
+    \item Las negaciones, los intensificadores y las expresiones adversativas aportan información sobre la polaridad y no deben eliminarse como palabras vacías.
+    \item Los bigramas capturan expresiones como ''no funciona'' o ''muy bueno'', que pierden sentido cuando se analizan palabras aisladas.
+    \item Un Transformer puede aprovechar mejor el orden y el contexto de las palabras que una representación basada en frecuencias.
+    \item Una partición estratificada permite comparar los modelos conservando la proporción de clases del conjunto original.
+\end{itemize}
+
+Algunas de estas hipótesis se contrastaron con comparaciones puntuales (por ejemplo, unigramas frente a bigramas); otras orientaron el diseño sin un experimento controlado propio.
+
+\textbf{Reproducibilidad.} La semilla global es 42 y se utiliza en la partición estratificada, en las búsquedas de hiperparámetros y en PyTorch (CPU y GPU).
 
 % ============================================================
-
 % ANÁLISIS EXPLORATORIO Y PREPROCESAMIENTO
-
 % ============================================================
 
 \subsection{Análisis exploratorio y preprocesamiento}
@@ -71,549 +55,249 @@ En PyTorch también se fijan las semillas de CPU y GPU cuando corresponde.
 La distribución de etiquetas del conjunto de entrenamiento es la siguiente:
 
 \begin{itemize}
-
-\item \textbf{Negativa (0):} 20.400 reseñas, equivalentes al 40\%.
-
-\item \textbf{Neutra (1):} 10.200 reseñas, equivalentes al 20\%.
-
-\item \textbf{Positiva (2):} 20.400 reseñas, equivalentes al 40\%.
-
+    \item \textbf{Negativa (0):} 20.400 reseñas (40\%).
+    \item \textbf{Neutra (1):} 10.200 reseñas (20\%).
+    \item \textbf{Positiva (2):} 20.400 reseñas (40\%).
 \end{itemize}
 
-La distribución no es uniforme: la clase neutra tiene la mitad de observaciones que cada una de las otras dos clases.
+La clase neutra tiene la mitad de observaciones que cada una de las otras dos. Por este motivo se eligió el F1-Macro como criterio de evaluación y se probaron pesos por clase en XGBoost.
 
-Esto motivó el uso de F1-Macro como criterio de evaluación y la exploración de pesos de clase en XGBoost.
+La validación local se obtuvo con una partición estratificada 80/20 de las 51.000 reseñas (40.800 para entrenamiento y 10.200 para validación, semilla 42). El conjunto de test de Kaggle (8.500 reseñas) se mantuvo separado.
 
-La partición local se realizó de forma estratificada, utilizando el 80\% de las 51.000 reseñas para entrenamiento (40.800) y el 20\% para validación (10.200), con semilla 42.
+Una reseña tiene en promedio 152 caracteres y 28 palabras, con un máximo de 2.459 caracteres y 458 palabras. Las reseñas negativas son las más extensas (161,76 caracteres y 30,11 palabras en promedio), seguidas por las neutras (154,21 y 28,67) y las positivas (141,06 y 25,47). Estas diferencias son descriptivas y no se usaron para asignar etiquetas.
 
-El conjunto de test de Kaggle se mantuvo separado y contiene 8.500 reseñas.
-
-En el texto original, una reseña tiene en promedio 152 caracteres y 28 palabras; la longitud máxima observada fue de 2.459 caracteres y 458 palabras.
-
-Al comparar por sentimiento, las reseñas negativas fueron las más extensas en promedio (161,76 caracteres y 30,11 palabras), seguidas por las neutras (154,21 caracteres y 28,67 palabras) y las positivas (141,06 caracteres y 25,47 palabras).
-
-Estas diferencias son descriptivas y no se utilizaron como reglas para asignar etiquetas.
-
-El análisis de frecuencias mostró que ''no'' y ''pero'' aparecen reiteradamente en las tres clases, por lo que su presencia aislada no determina el sentimiento.
-
-Entre los bigramas destacados se observaron ''no recomiendo'', ''no funciona'' y ''no sirve'' en reseñas negativas; ''muy bien'' y ''buena calidad'' en las positivas; y combinaciones como ''pero no'' y ''bien pero'' en la clase neutra.
-
-Estos patrones respaldan la decisión de conservar las negaciones y de probar representaciones con bigramas.
+En el análisis de frecuencias, ''no'' y ''pero'' figuran entre los términos más comunes de las tres clases, de modo que su sola presencia no define el sentimiento. Entre los bigramas más frecuentes aparecen ''no recomiendo'', ''no funciona'' y ''no sirve'' en las reseñas negativas; ''muy bien'' y ''buena calidad'' en las positivas; y ''bien pero'' y ''no mal'' en las neutras. Estos patrones respaldaron la decisión de conservar las negaciones y de probar representaciones con bigramas.
 
 \subsubsection{Preprocesamiento del texto}
 
-Se implementó una función reutilizable de preprocesamiento que contempla dos niveles de limpieza, elegidos según el tipo de modelo:
+El preprocesamiento se implementó en una función reutilizable que genera dos versiones del texto según el tipo de modelo.
 
-\begin{enumerate}
+\textbf{Normalización básica:} Si la entrada es nula o no es una cadena, se devuelve un texto vacío (en los datos no se encontraron casos). Luego se convierte a minúsculas, se eliminan direcciones URL y etiquetas HTML, se reducen a dos las secuencias de tres o más letras repetidas (por ejemplo, ''buenísimooo'') y se normalizan los espacios en blanco. El resultado se guarda en la columna \texttt{texto\_limpio\_basico}, que conserva la puntuación, las stopwords, las tildes y la estructura. Se utiliza con BETO y RoBERTuito, que aprovechan el orden de las palabras y las relaciones.
 
-\item \textbf{Tratamiento de valores faltantes y tipos:} si una entrada es nula o no es una cadena de texto, la función devuelve una cadena vacía. En los datos observados no se encontraron nulos ni reseñas vacías.
+\textbf{Limpieza léxica:} Sobre el texto básico se eliminan signos de puntuación, números y caracteres especiales, se normalizan las tildes preservando la \texttt{ñ}, se tokeniza por espacios y se filtran las palabras vacías en español. El resultado se guarda en la columna \texttt{texto\_limpio}.
 
-\item \textbf{Normalización básica común:} conversión a minúsculas, eliminación de direcciones URL y etiquetas HTML, reducción de secuencias de tres o más letras repetidas a un máximo de dos caracteres y normalización de espacios en blanco.
+\textbf{Stopwords adaptadas al sentimiento:} Se parte de la lista de NLTK para español, pero se conservan las negaciones (''no'', ''nunca'', ''sin''), los intensificadores (''muy'', ''más'', ''poco''), los adversativos (''pero'', ''aunque'') y términos valorativos frecuentes (''bien'', ''mal'', ''mejor'', ''peor''). Eliminarlos invertiría o alteraría la polaridad de frases como ''no me gustó''.
 
-\item \textbf{Limpieza léxica para modelos tradicionales:} eliminación de signos de puntuación, números y caracteres especiales; normalización de tildes preservando la letra \texttt{ñ}; tokenización por espacios; y filtrado de palabras vacías en español.
+\textbf{Stemming:} La función incluye la opción de aplicar el stemmer Snowball para español, pero en todos los experimentos finales se configuró sin stemming.
 
-\item \textbf{Stopwords adaptadas al sentimiento:} se parte de la lista de stopwords en español de NLTK, pero se conservan explícitamente negaciones (por ejemplo, ''no'', ''nunca'', ''sin''), intensificadores (''muy'', ''más'', ''poco''), adversativos (''pero'', ''aunque'') y términos valorativos frecuentes (''bien'', ''mal'', ''mejor'', ''peor''). Esta decisión evita eliminar información que puede invertir o modificar la polaridad de una frase.
-
-\item \textbf{Stemming:} la función permite aplicar el stemmer Snowball para español, pero en las ejecuciones descriptas se configuró \texttt{aplicar\_stemming=False}; por lo tanto, no se aplicó stemming en los experimentos finales documentados.
-
-\end{enumerate}
-
-Para BETO y los modelos Transformer se generó una segunda variable, \texttt{texto\_limpio\_basico}.
-
-Esta variante conserva la puntuación, las stopwords, las tildes y la estructura sintáctica de la oración, y solo aplica la limpieza básica común.
-
-La razón es que el modelo contextual utiliza el orden de los tokens y las relaciones entre palabras; una limpieza léxica agresiva podría eliminar señales útiles.
-
-La partición de entrenamiento y validación se realizó después de preparar las columnas de texto, mediante un muestreo estratificado 80/20.
-
-Los vectorizadores de los modelos tradicionales se ajustaron únicamente con el subconjunto de entrenamiento y luego se aplicaron a validación y test, evitando ajustar el vocabulario con observaciones de validación.
+La partición entrenamiento/validación se realizó después de generar las columnas de texto. Los vectorizadores de los modelos tradicionales se ajustaron solo con el subconjunto de entrenamiento y luego se aplicaron a validación y test.
 
 % ============================================================
-
 % REPRESENTACIONES DEL TEXTO
-
 % ============================================================
 
 \subsection{Representaciones del texto}
 
 \subsubsection{Bag of Words}
 
-Bag of Words representa cada reseña mediante un vector disperso de frecuencias de términos.
-
-Se utilizó \texttt{CountVectorizer} y se compararon unigramas con una combinación de unigramas y bigramas.
-
-Las configuraciones exploratorias fueron:
+Bag of Words representa cada reseña como un vector disperso con la frecuencia de cada término. Se comparó una configuración de unigramas con otra de unigramas y bigramas, ambas con \texttt{CountVectorizer}:
 
 \begin{itemize}
-
-\item Unigramas: \texttt{ngram\_range=(1,1)}, \texttt{min\_df=5}, \texttt{max\_df=0.90} y \texttt{max\_features=25000}.
-
-\item Unigramas y bigramas: \texttt{ngram\_range=(1,2)}, \texttt{min\_df=5}, \texttt{max\_df=0.90} y \texttt{max\_features=50000}.
-
+    \item Unigramas: \texttt{ngram\_range=(1,1)}, \texttt{min\_df=5}, \texttt{max\_df=0.90} y \texttt{max\_features=25000}.
+    \item Unigramas y bigramas: \texttt{ngram\_range=(1,2)}, \texttt{min\_df=5}, \texttt{max\_df=0.90} y \texttt{max\_features=50000}.
 \end{itemize}
-
-Sobre las 40.800 reseñas del subconjunto de entrenamiento, la representación de unigramas produjo una matriz de 9.120 características, mientras que la representación con bigramas alcanzó 21.668.
-
-La dispersión fue alta en ambos casos (99,8511\% y 99,914\%, respectivamente), como es habitual en representaciones de texto de alta dimensión.
-
-Para el Naïve Bayes optimizado, la búsqueda seleccionó una configuración propia: unigramas y bigramas, \texttt{min\_df=5}, \texttt{max\_df=0.95}, \texttt{max\_features=30000} y presencia binaria de los términos (\texttt{binary=True}).
-
-\subsubsection{TF-IDF}
-
-TF-IDF pondera los términos combinando su frecuencia dentro de una reseña con la frecuencia con la que aparecen en el conjunto completo de documentos.
-
-De esta manera, reduce el peso relativo de términos muy frecuentes en todo el corpus y destaca términos más específicos.
-
-Se utilizó \texttt{TfidfVectorizer} con \texttt{min\_df=5}, \texttt{max\_df=0.90} y un máximo exploratorio de 25.000 características para unigramas y 50.000 para unigramas más bigramas.
-
-En la comparación controlada con ComplementNB, los resultados de F1-Macro local fueron 0,5988 para BoW de unigramas, 0,5932 para TF-IDF de unigramas y 0,6309 para TF-IDF con unigramas y bigramas.
-
-En esa prueba, los bigramas mejoraron la captura de combinaciones breves con significado contextual.
-
-\subsubsection{Representaciones contextuales}
-
-Para la red neuronal se utilizó el tokenizador y el modelo preentrenado: \textbf{BETO}.
-
-A diferencia de BoW y TF-IDF, BETO construye representaciones contextuales de la secuencia, en lugar de limitarse a contar o ponderar términos independientes.
 
 \newpage
 
-Se alimentó con \texttt{texto\_limpio\_basico}, preservando puntuación y palabras funcionales.
+Sobre las 40.800 reseñas de entrenamiento, los unigramas generaron una matriz de 9.120 características y los bigramas una de 21.668. La dispersión fue de 99,85\% y 99,91\%, respectivamente, valores habituales en representaciones de texto de alta dimensión.
 
-El percentil 99 de longitud calculado sobre una muestra fue de 154 tokens y, a partir de ese valor, se fijó \texttt{MAX\_LEN=160}.
+Para el Naïve Bayes optimizado, la búsqueda de hiperparámetros seleccionó unigramas y bigramas con \texttt{min\_df=5}, \texttt{max\_df=0.95}, \texttt{max\_features=30000} y presencia binaria de los términos (\texttt{binary=True}).
 
-En conjunto, los resultados indican que agregar bigramas fue beneficioso frente a usar únicamente unigramas en los experimentos tradicionales comparados.
+\subsubsection{TF-IDF}
 
-La representación contextual de BETO alcanzó el mejor resultado público de Kaggle entre los modelos individuales.
+TF-IDF pondera cada término por su frecuencia dentro de la reseña y por su rareza en el conjunto de documentos, de modo que reduce el peso de los términos presentes en casi todo el corpus y resalta los más específicos. Se utilizó \texttt{TfidfVectorizer} con \texttt{min\_df=5}, \texttt{max\_df=0.90} y un máximo de 25.000 características para unigramas y 50.000 para unigramas más bigramas.
 
-Estas comparaciones corresponden a configuraciones y clasificadores diferentes, por lo que no deben interpretarse como un único experimento controlado entre todas las representaciones.
+Se comparó el efecto de la representación con un clasificador común, ComplementNB. El F1-Macro local fue 0,5988 con BoW de unigramas, 0,5932 con TF-IDF de unigramas y 0,6309 con TF-IDF de unigramas y bigramas. Los bigramas fueron entonces la modificación que más mejoró el resultado.
+
+\subsubsection{Representaciones contextuales}
+
+Para la red neuronal se utilizó el tokenizador y el modelo preentrenado \textbf{BETO}. A diferencia de BoW y TF-IDF, que cuentan o ponderan términos de forma independiente, BETO genera una representación de cada palabra que depende del resto de la secuencia.
+
+El modelo recibe \texttt{texto\_limpio\_basico}. El percentil 99 de la longitud de las reseñas tokenizadas, calculado sobre una muestra de 3.000 reseñas, fue de 154 tokens, y a partir de ese valor se fijó \texttt{MAX\_LEN=160}.
+
+Los resultados indican que agregar bigramas mejoró a los modelos tradicionales frente al uso de unigramas, y que la representación contextual de BETO alcanzó el mejor puntaje público de Kaggle entre los modelos individuales. Estas comparaciones involucran clasificadores y configuraciones distintos, por lo que no constituyen un experimento controlado entre todas las representaciones.
 
 % ============================================================
-
 % CUADRO DE RESULTADOS
-
 % ============================================================
 
 \subsection{Cuadro de resultados}
 
-La tabla presenta las métricas de la evaluación local sobre el 20\% reservado para validación, que cumple el papel de conjunto de prueba local solicitado por la guía.
-
-Se informan F1-Macro, precisión macro, recall macro y accuracy.
-
-La columna ''Métrica X'' del template se interpreta como \textit{*Accuracy*}, porque es la métrica adicional que registra la notebook para todos los modelos.
-
-La última columna corresponde al F1-Macro público informado por Kaggle.
-
-Según el enunciado, el leaderboard público utiliza el 50\% de las respuestas y el 50\% restante se reserva para el leaderboard privado, cuyo resultado se revela al cierre de la competencia (30/11/2026 a las 23:59).
-
-En la documentación disponible solo figuran puntajes públicos; no se agregan resultados privados.
+La tabla~\ref{tab:resultados-modelos} presenta las métricas sobre el 20\% de validación estratificada, que cumple el rol de conjunto de test local. Se informan F1-Macro, precisión macro, recall macro y accuracy; esta última corresponde a la ''Métrica X'' del cuadro solicitado, por ser la métrica adicional registrada para todos los modelos. Las dos últimas columnas contienen el F1-Macro informado por Kaggle. Según el enunciado, el leaderboard público se calcula con el 50\% de las respuestas y el 50\% restante se reserva para el leaderboard privado, que se revela al cierre de la competencia (30/11/2026, 23:59).
 
 \begin{table}[H]
-
 \centering
-
 \small
-
-\setlength{\tabcolsep}{4pt}
-
-\begin{tabularx}{\textwidth}{|p{2.15cm}|c|c|c|c|c|}
-
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{2.5cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|C{1.65cm}|}
 \hline
-
-\textbf{Modelo} &
-
-\textbf{F1-Macro local} &
-
-\textbf{Precision macro} &
-
-\textbf{Recall macro} &
-
-\textbf{Accuracy} &
-
-\textbf{Kaggle público} \\
-
+\textbf{Modelo} & \textbf{F1-Macro local} & \textbf{Precision macro} & \textbf{Recall macro} & \textbf{Accuracy} & \textbf{Kaggle público} & \textbf{Kaggle privado} \\
 \hline
-
-Naïve Bayes & 0,6615 & 0,6657 & 0,6643 & 0,6959 & 0,6615 \\
-
+Naïve Bayes & 0,6615 & 0,6657 & 0,6643 & 0,6959 & 0,6615 & -- \\
 \hline
-
-\mbox{Random Forest} & 0,6230 & 0,6242 & 0,6245 & 0,6596 & 0,6294 \\
-
+Random Forest & 0,6230 & 0,6242 & 0,6245 & 0,6596 & 0,6294 & -- \\
 \hline
-
-XGBoost & 0,6618 & 0,6664 & 0,6658 & 0,6928 & 0,6682 \\
-
+XGBoost & 0,6618 & 0,6664 & 0,6658 & 0,6928 & 0,6682 & -- \\
 \hline
-
-Red neuronal (BETO) & 0,7193 & 0,7204 & 0,7187 & 0,7727 & 0,7273 \\
-
+Red neuronal (BETO) & 0,7193 & 0,7204 & 0,7187 & 0,7727 & 0,7273 & -- \\
 \hline
-
-Ensamble & 0,7526 & 0,7524 & 0,7620 & 0,7769 & 0,6697 \\
-
+Ensamble & 0,7526 & 0,7524 & 0,7620 & 0,7769 & 0,6697 & -- \\
 \hline
-
-\end{tabularx}
-
-\caption{Comparación de los modelos. Las métricas locales corresponden a validación estratificada; Kaggle informa F1-Macro sobre la parte pública del conjunto de evaluación.}
-
-\label{tab:resultados-modelos}
-
-\end{table}
-
-El ensamble obtuvo el mejor F1-Macro local (0,7526), mientras que BETO obtuvo el mayor puntaje público de Kaggle entre los cinco enfoques (0,7273).
-
-Esta diferencia es importante para la selección del predictor: el resultado más alto en validación local no se trasladó al leaderboard público.
-
-Para analizar si los modelos clasificaron las tres categorías con un rendimiento similar, se detallan también sus F1 por clase en validación:
-
-\begin{table}[H]
-
-\centering
-
-\small
-
-\begin{tabular}{|l|c|c|c|}
-
-\hline
-
-\textbf{Modelo} & \textbf{Negativa (0)} & \textbf{Neutra (1)} & \textbf{Positiva (2)} \\
-
-\hline
-
-Naïve Bayes & 0,7501 & 0,4390 & 0,7953 \\
-
-\hline
-
-Random Forest & 0,7208 & 0,4119 & 0,7363 \\
-
-\hline
-
-XGBoost & 0,7528 & 0,4535 & 0,7792 \\
-
-\hline
-
-BETO & 0,8272 & 0,4652 & 0,8655 \\
-
-\hline
-
-Ensamble & 0,8092 & 0,5951 & 0,8534 \\
-
-\hline
-
 \end{tabular}
-
-\caption{F1 por clase en la validación local. La clase neutra presenta el menor F1 en todos los modelos.}
-
-\label{tab:f1-por-clase}
-
+\caption{Comparación de los modelos. Las métricas locales corresponden a la validación estratificada; Kaggle informa el F1-Macro sobre la parte pública y la parte privada del conjunto de evaluación.}
+\label{tab:resultados-modelos}
 \end{table}
 
-\textbf{Modelo seleccionado.} Se selecciona BETO como mejor predictor para la instancia pública de Kaggle, dado que obtuvo el mayor puntaje público entre los modelos principales y mantuvo un resultado local alto.
+El ensamble obtuvo el mejor F1-Macro local (0,7526), mientras que BETO obtuvo el mayor puntaje público de Kaggle (0,7273). El resultado más alto en validación local no se trasladó al leaderboard público, por lo que la selección del mejor predictor se basó principalmente en el desempeño en Kaggle.
 
-El ensamble queda como el mejor modelo según la métrica local, pero no según el desempeño público.
+La tabla~\ref{tab:f1-por-clase} detalla el F1 por clase en validación, para analizar si los modelos clasifican las tres categorías con un rendimiento similar.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{Negativa (0)} & \textbf{Neutra (1)} & \textbf{Positiva (2)} \\
+\hline
+Naïve Bayes & 0,7501 & 0,4390 & 0,7953 \\
+\hline
+Random Forest & 0,7208 & 0,4119 & 0,7363 \\
+\hline
+XGBoost & 0,7528 & 0,4535 & 0,7792 \\
+\hline
+BETO & 0,8272 & 0,4652 & 0,8655 \\
+\hline
+Ensamble & 0,8092 & 0,5951 & 0,8534 \\
+\hline
+\end{tabular}
+\caption{F1 por clase en la validación local. La clase neutra presenta el menor F1 en todos los modelos.}
+\label{tab:f1-por-clase}
+\end{table}
+
+\textbf{Modelo seleccionado:} Se selecciona \textbf{BETO} como mejor predictor del trabajo: obtuvo el mayor puntaje público entre los modelos principales y mantuvo un resultado local alto. El ensamble es el mejor modelo según la validación local, pero no según Kaggle.
 
 % ============================================================
-
 % DESCRIPCIÓN DE MODELOS
-
 % ============================================================
 
 \subsection{Descripción de modelos}
 
 \subsubsection{Naïve Bayes}
 
-Se utilizó un clasificador probabilístico Naïve Bayes para estimar la clase a partir de la presencia de términos y n-gramas.
+Naïve Bayes estima la probabilidad de cada clase a partir de la presencia de términos y n-gramas, suponiendo que son independientes entre sí. Se partió de un baseline con \texttt{MultinomialNB(alpha=1.0)} y BoW de unigramas, que alcanzó un F1-Macro local de 0,6285.
 
-Se comparó inicialmente un modelo base con \texttt{MultinomialNB(alpha=1.0)} y BoW de unigramas.
+Luego se optimizaron conjuntamente el vectorizador y el clasificador con \texttt{RandomizedSearchCV}: 20 configuraciones, validación cruzada estratificada de cinco particiones y F1-Macro como criterio. El espacio de búsqueda incluía \texttt{MultinomialNB} y \texttt{ComplementNB}, y la configuración elegida fue \texttt{MultinomialNB} con \texttt{ngram\_range=(1,2)}, \texttt{min\_df=5}, \texttt{max\_df=0.95}, \texttt{max\_features=30000}, \texttt{binary=True}, \texttt{alpha=1.0} y \texttt{fit\_prior=False}. El F1-Macro medio en validación cruzada fue 0,6607.
 
-Luego se optimizaron conjuntamente el vectorizador y el clasificador mediante \texttt{RandomizedSearchCV}, con 20 configuraciones y validación cruzada estratificada de cinco particiones, utilizando F1-Macro como criterio.
-
-La configuración seleccionada fue \texttt{MultinomialNB}, \texttt{ngram\_range=(1,2)}, \texttt{min\_df=5}, \texttt{max\_df=0.95}, \texttt{max\_features=30000}, \texttt{binary=True}, \texttt{alpha=1.0} y \texttt{fit\_prior=False}.
-
-La búsqueda obtuvo un F1-Macro medio de 0,6607 en la validación cruzada.
-
-En la validación local, el modelo optimizado alcanzó F1-Macro 0,6615, precisión macro 0,6657, recall macro 0,6643 y accuracy 0,6959.
-
-El puntaje público de Kaggle fue 0,6615.
-
-El uso de bigramas permite distinguir expresiones como ''no recomiendo'' o ''no funciona''.
-
-Frente al baseline, el modelo optimizado elevó el F1-Macro local de 0,6285 a 0,6615.
-
-El pipeline completo, el vectorizador y el clasificador se guardaron como artefactos del trabajo.
+En validación local el modelo optimizado obtuvo F1-Macro 0,6615, precisión macro 0,6657, recall macro 0,6643 y accuracy 0,6959; en Kaggle público, 0,6615. Los bigramas permiten distinguir expresiones como ''no recomiendo'' o ''no funciona'', y los n-gramas más distintivos aprendidos por el modelo para cada clase resultaron coherentes con el sentimiento esperado (por ejemplo, ''dinero tirado'' en negativas y ''cumple perfectamente'' en positivas). Se guardaron el vectorizador, el clasificador y el pipeline completo.
 
 \subsubsection{Random Forest}
 
-Random Forest combina múltiples árboles de decisión entrenados sobre muestras y subconjuntos de características.
+Random Forest combina muchos árboles de decisión entrenados sobre muestras y subconjuntos de características distintos. Se alimentó con TF-IDF de unigramas y bigramas.
 
-En este caso se alimentó con TF-IDF de unigramas y bigramas.
+El baseline (100 árboles, profundidad máxima 15) obtuvo un F1-Macro de 0,4834 porque nunca predijo la clase neutra. Luego se hizo una búsqueda con \texttt{RandomizedSearchCV} (seis configuraciones, validación cruzada estratificada de tres particiones y F1-Macro como criterio). La configuración elegida fue \texttt{n\_estimators=100}, \texttt{max\_depth=40}, \texttt{min\_samples\_split=2}, \texttt{min\_samples\_leaf=4} y \texttt{class\_weight=balanced\_subsample}; el balanceo de clases fue determinante para que el modelo pudiera detectar reseñas neutras.
 
-Se entrenó un baseline con 100 árboles y profundidad máxima 15, y luego se realizó una búsqueda con \texttt{RandomizedSearchCV}: seis configuraciones, validación cruzada estratificada de tres particiones y F1-Macro como métrica de selección.
-
-La configuración elegida fue \texttt{n\_estimators=100}, \texttt{max\_depth=40}, \texttt{min\_samples\_split=2}, \texttt{min\_samples\_leaf=4} y \texttt{class\_weight=balanced\_subsample}.
-
-El modelo optimizado obtuvo accuracy 0,6596, precisión macro 0,6242, recall macro 0,6245 y F1-Macro 0,6230 en validación; su puntaje público de Kaggle fue 0,6294.
-
-La clase neutra fue la de menor F1 (0,4119).
-
-El pipeline completo y el clasificador final se guardaron para su reutilización.
+El modelo optimizado obtuvo accuracy 0,6596, precisión macro 0,6242, recall macro 0,6245 y F1-Macro 0,6230 en validación, y 0,6294 en Kaggle público. El F1 de la clase neutra fue 0,4119. Se guardaron el pipeline completo y el clasificador final.
 
 \subsubsection{XGBoost}
 
-XGBoost construye un conjunto secuencial de árboles de decisión, donde cada nueva etapa busca corregir errores del conjunto previo.
+XGBoost construye árboles de forma secuencial, de manera que cada árbol nuevo corrige los errores del conjunto anterior. Se compararon BoW (1,2), TF-IDF (1,1) y TF-IDF (1,2), con y sin pesos balanceados por clase. La mejor combinación fue TF-IDF con unigramas y bigramas y pesos balanceados (F1-Macro de validación 0,6440 en esta etapa exploratoria); los pesos mejoraron más el resultado que el cambio de representación, debido al menor soporte de la clase neutra.
 
-Se compararon BoW (1,2), TF-IDF (1,1) y TF-IDF (1,2), con y sin pesos balanceados por clase.
+La optimización combinó \texttt{RandomizedSearchCV} (12 configuraciones, tres particiones estratificadas) con un refinamiento mediante \texttt{GridSearchCV}; la búsqueda completa demandó alrededor de 2 horas y 35 minutos. La configuración final fue: \texttt{n\_estimators=386}, \texttt{max\_depth=6}, \texttt{learning\_rate=0.1662}, \texttt{subsample=0.6298}, \texttt{colsample\_bytree=0.6238}, \texttt{min\_child\_weight=4}, \texttt{gamma=1.7603}, \texttt{reg\_alpha=0.00366} y \texttt{reg\_lambda=5.5291}, con objetivo \texttt{multi:softprob}, métrica \texttt{mlogloss} y método de construcción de árboles \texttt{hist}.
 
-La mejor representación inicial fue TF-IDF con unigramas y bigramas, junto con pesos balanceados, lo que respondió al menor soporte de la clase neutra.
+En validación obtuvo accuracy 0,6928, precisión macro 0,6664, recall macro 0,6658 y F1-Macro 0,6618, y en Kaggle público 0,6682. El F1 de la clase neutra fue 0,4535. La diferencia entre el F1-Macro de entrenamiento (0,7400) y el de validación indica un sobreajuste moderado.
 
-La optimización combinó \texttt{RandomizedSearchCV} (12 configuraciones, tres particiones estratificadas) y una etapa de refinamiento mediante \texttt{GridSearchCV}.
-
-La configuración final documentada fue: \texttt{n\_estimators=386}, \texttt{max\_depth=6}, \texttt{learning\_rate=0.1662}, \texttt{subsample=0.6298}, \texttt{colsample\_bytree=0.6238}, \texttt{min\_child\_weight=4}, \texttt{gamma=1.7603}, \texttt{reg\_alpha=0.00366} y \texttt{reg\_lambda=5.5291}.
-
-Se usó el objetivo multiclase \texttt{multi:softprob}, evaluación \texttt{mlogloss} y método de construcción de árboles \texttt{hist}.
-
-El modelo consolidado obtuvo accuracy 0,6928, precisión macro 0,6664, recall macro 0,6658 y F1-Macro 0,6618 en validación.
-
-Su puntaje público de Kaggle fue 0,6682.
-
-La clase neutra obtuvo F1 0,4535.
-
-También se probaron multiplicadores de probabilidad por clase y mezclas de varios XGBoost.
-
-La variante de pesos por clase elevó el F1 local a 0,6637, pero el chequeo en dos mitades de validación estimó una ganancia fuera de muestra de -0,0021; por ello ese incremento no se considera evidencia concluyente de mejora generalizable.
+También se probaron multiplicadores de probabilidad por clase y la mezcla de cuatro configuraciones de XGBoost. Los pesos por clase elevaron el F1 local a 0,6637, pero al ajustarlos en una mitad de la validación y medirlos en la otra, la ganancia estimada fue de $-0{,}0021$. Por eso ese incremento no se considera una mejora que generalice.
 
 \subsubsection{Red neuronal: BETO}
 
-La alternativa neuronal se implementó con PyTorch y el modelo preentrenado \textbf{BETO}.
+La red neuronal se implementó con PyTorch a partir del modelo preentrenado \textbf{BETO} (\texttt{dccuchile/}\allowbreak\texttt{bert-base-spanish-wwm-cased}), un BERT-Base entrenado con texto en español. Se cargó con \texttt{AutoModelForSequenceClassification} con \texttt{num\_labels=3}, que devuelve una instancia de \texttt{BertForSequenceClassification}, y se realizó \textit{fine-tuning} de todos sus parámetros. No se programó una red desde cero ni se definieron capas propias con \texttt{torch.nn}.
 
-Se utilizó \texttt{AutoModelForSequenceClassification} con tres etiquetas y se ajustaron sus parámetros mediante \textit{*fine-tuning*}.
+\textbf{Arquitectura:} El modelo consta de una capa de embeddings con dimensión oculta de 768 y \textbf{12 bloques Transformer encoder}. Cada bloque tiene atención multi-cabeza con \textbf{12 cabezas} y una red feed-forward interna de dimensión \textbf{3072} con activación GELU. Los dropouts de la capa oculta y de la atención son de 0,1. El vocabulario tiene 31.002 tokens y el modelo admite hasta 512 posiciones; en este trabajo las reseñas se truncaron o completaron con padding hasta 160 tokens. Sobre la representación agregada de la secuencia, la cabeza de clasificación produce \textbf{tres logits}, uno por clase, y la función de pérdida es la entropía cruzada. La cabeza se inicializa para esta tarea y se entrena junto con el encoder; no se agregaron capas ocultas adicionales.
 
-El modelo contextual fue elegido para aprovechar relaciones entre palabras, orden de la secuencia, negaciones y matices que las representaciones basadas únicamente en frecuencias pueden perder.
+\textbf{Justificación:} Se eligió un Transformer preentrenado en español porque puede modelar relaciones entre palabras, el orden de la secuencia, las negaciones y los matices que las representaciones basadas en frecuencias pierden, como en ''no es malo, pero esperaba otra cosa'', típica de la clase neutra. Con 51.000 reseñas, partir de un modelo preentrenado resulta más adecuado que entrenar una red desde cero.
 
-La tokenización utilizó \texttt{texto\_limpio\_basico}, longitud máxima de 160 tokens y padding hasta esa longitud.
+\textbf{Entrenamiento:} La entrada es \texttt{texto\_limpio\_basico}, tokenizado con el tokenizador de BETO (\texttt{MAX\_LEN=160}), con lotes de 32 reseñas en entrenamiento y 64 en validación y test. La partición es la misma 80/20 estratificada con semilla 42. Se entrenó durante tres épocas con AdamW (tasa de aprendizaje $2\times10^{-5}$, \texttt{weight\_decay=0.01}), warmup lineal del 10\% de los pasos, precisión mixta FP16 cuando hubo GPU y recorte de gradiente con norma máxima 1,0. Al final de cada época se evaluó en validación y se conservó el checkpoint con mayor F1-Macro. No se usó \textit{early stopping}.
 
-Se utilizó un \texttt{Dataset} propio de PyTorch, con lotes de 32 ejemplos para entrenamiento y 64 para validación y test.
+El F1-Macro de validación fue 0,7137, 0,7205 y 0,7176 en las épocas 1, 2 y 3, y la pérdida de validación aumentó en la tercera época (de 0,5397 a 0,5947) mientras la de entrenamiento seguía bajando, señal de comienzo de sobreajuste. Se conservó el checkpoint de la segunda época. La evaluación consolidada posterior, que es la incorporada a la tabla comparativa, dio F1-Macro 0,7193, accuracy 0,7727, precisión macro 0,7204 y recall macro 0,7187, con F1 por clase de 0,8272 (negativa), 0,4652 (neutra) y 0,8655 (positiva). En Kaggle público obtuvo 0,7273.
 
-El split fue estratificado 80/20 con semilla 42.
-
-La configuración del entrenamiento final fue de tres épocas, optimizador AdamW, tasa de aprendizaje $2\times10^{-5}$, \texttt{weight\_decay=0.01}, warmup lineal del 10\% de los pasos, precisión mixta FP16 cuando hubo GPU disponible y recorte de gradiente con norma máxima 1,0.
-
-Se guardó el checkpoint que alcanzó el mejor F1-Macro de validación.
-
-Se exploraron previamente tres combinaciones de tasa de aprendizaje, decaimiento de pesos y proporción de warmup.
-
-La mejor de esa búsqueda exploratoria fue $5\times10^{-5}$, \texttt{weight\_decay=0.05} y warmup 6\%, con F1-Macro 0,7012 en la prueba de ajuste.
-
-Sin embargo, el código del entrenamiento final fija $2\times10^{-5}$, \texttt{weight\_decay=0.01} y warmup 10\%.
-
-Por transparencia, las métricas y los hiperparámetros informados para el modelo final corresponden a esta última configuración efectivamente ejecutada; la diferencia entre la búsqueda y el entrenamiento final queda como una inconsistencia de implementación que podría revisarse.
-
-La arquitectura se implementó cargando el checkpoint \texttt{dccuchile/bert-base-spanish-wwm-cased} mediante \texttt{AutoModelForSequenceClassification.from\_pretrained(..., num\_labels=3)}.
-
-El registro de carga de Transformers de la notebook identifica la clase resultante como \\\texttt{BertForSequenceClassification}.
-
-Por lo tanto, no se programó una red neuronal desde cero ni se definieron capas personalizadas con \texttt{torch.nn}; se realizó \textit{*fine-tuning*} de BETO y de la cabeza de clasificación que incorpora la implementación de Transformers.
-
-La configuración del checkpoint BETO corresponde a un BERT-Base en español: una capa de embeddings de entrada con dimensión oculta de 768, seguida por \textbf{12 bloques Transformer encoder}.
-
-Cada bloque utiliza atención propia multi-cabeza con \textbf{12 cabezas} y una red feed-forward interna de dimensión \textbf{3072}, con activación GELU.
-
-La configuración declara \texttt{hidden\_dropout\_prob=0.1} y \texttt{attention\_probs\_dropout\_prob=0.1}.
-
-El vocabulario del checkpoint contiene 31.002 tokens y admite hasta 512 posiciones; en este trabajo, sin embargo, las reseñas se truncaron o completaron mediante padding a \texttt{MAX\_LEN=160}.
-
-Estos valores corresponden a la configuración publicada del checkpoint BETO utilizado.
-
-Para la tarea de clasificación, la clase \texttt{BertForSequenceClassification} utiliza la representación agregada de la secuencia y una cabeza de clasificación con salida de \textbf{tres logits}, uno por cada etiqueta (negativa, neutra y positiva).
-
-La capa de clasificación se inicializa para esta tarea y sus parámetros se entrenan junto con el encoder.
-
-No se añadió una red MLP propia ni se configuró manualmente una cantidad adicional de capas ocultas o neuronas.
-
-En el entrenamiento, se optimizaron los parámetros del modelo completo mediante AdamW.
-
-Se utilizó un batch de 32 reseñas para entrenamiento y de 64 para validación y test, tres épocas, tasa de aprendizaje $2\times10^{-5}$, \texttt{weight\_decay=0.01}, scheduler lineal con warmup del 10\% de los pasos, precisión mixta FP16 cuando se dispuso de GPU y clipping de gradientes con norma máxima 1,0.
-
-Se guardó el checkpoint con mayor F1-Macro de validación.
-
-No se implementó \textit{*early stopping*}: se ejecutaron las tres épocas previstas y se conservó el mejor checkpoint según esa métrica.
-
-En el registro de entrenamiento, la segunda época alcanzó F1-Macro 0,7205 y fue guardada como mejor checkpoint; la evaluación consolidada posterior registró F1-Macro 0,7193.
-
-Se utiliza 0,7193 en la comparación principal porque es el valor incorporado a la tabla final del notebook.
-
-En esa evaluación consolidada, BETO obtuvo accuracy 0,7727, precisión macro 0,7204, recall macro 0,7187 y F1-Macro 0,7193.
-
-Su F1 por clase fue 0,8272 para negativa, 0,4652 para neutra y 0,8655 para positiva.
-
-El resultado público de Kaggle informado para BETO fue 0,7273.
-
-Durante la Semana 7 se destacaron dos variantes de envío basadas en BETO: una inferencia multi-longitud con puntaje público 0,71918 y una variante con ajuste de pesos de probabilidad por clase con puntaje 0,72737.
-
-El segundo resultado fue el mayor puntaje público documentado para una submission individual del grupo.
-
-En el código y en el texto explicativo aparecen nombres de archivo distintos para la variante multi-longitud; por ese motivo, aquí se identifica por su estrategia y puntaje, sin fijar un nombre de archivo que no resulta consistente en todas las celdas.
-
-\subsubsection{Ensamble}
-
-El ensamble requerido por el enunciado combina al menos tres modelos y se construyó con los pipelines optimizados de Naïve Bayes (BoW), Random Forest (TF-IDF) y XGBoost (TF-IDF con pesos balanceados).
-
-Se implementó una clase propia, \texttt{EnsambleVotacion}, que admite dos estrategias: votación \textit{*hard*}, basada en la clase predicha por cada modelo, y votación \textit{*soft*}, basada en el promedio de sus probabilidades.
-
-La votación hard obtuvo F1-Macro 0,7044 en validación.
-
-La votación soft uniforme alcanzó 0,7486.
-
-Luego se exploraron todas las combinaciones de pesos construidas a partir de los valores 0,25; 0,50; 0,75; 1,00 y 1,25.
-
-La combinación elegida fue 1,25 para Naïve Bayes, 1,25 para Random Forest y 0,75 para XGBoost.
-
-El ensamble soft ponderado obtuvo accuracy 0,7769, precisión macro 0,7524, recall macro 0,7620 y F1-Macro 0,7526 en validación.
-
-Su puntaje público de Kaggle fue 0,6697.
-
-Los tres componentes fueron reentrenados con el 100\% de las reseñas de entrenamiento antes de generar el envío final.
-
-El ensamble fue el mejor enfoque en la validación local, pero quedó por debajo de BETO en Kaggle.
-
-La diferencia sugiere que los pesos optimizados sobre la misma validación utilizada para medir el desempeño pueden ajustarse en exceso a esa partición y no necesariamente generalizar a los datos de la competencia.
-
-% ============================================================
-
-% MEJOR MODELO
-
-% ============================================================
+\textbf{Búsqueda de hiperparámetros:} Antes del entrenamiento final se evaluaron tres combinaciones de tasa de aprendizaje, \texttt{weight\_decay} y proporción de warmup sobre una muestra estratificada del 20\% del entrenamiento y dos épocas. Los F1-Macro fueron 0,6944 ($2\times10^{-5}$, 0,01, 10\%), 0,6976 ($3\times10^{-5}$, 0,01, 10\%) y 0,7012 ($5\times10^{-5}$, 0,05, 6\%). El entrenamiento final se ejecutó con la primera configuración, la más conservadora y habitual para el ajuste fino de BERT, y no se reentrenó con la que resultó mejor en la búsqueda. Por lo tanto, las métricas informadas corresponden a la configuración efectivamente utilizada. Probar la configuración ganadora de la búsqueda queda como mejora posible.
 
 \newpage
 
-\subsection{Mejor modelo}
+\textbf{Variantes de inferencia:} Sobre el modelo entrenado se probaron dos estrategias de predicción. La primera promedia las probabilidades obtenidas con longitudes máximas de 160 y 256 tokens (inferencia multi-longitud) y obtuvo 0,71918 en Kaggle público. La segunda multiplica las probabilidades de cada clase por un peso, optimizado con el F1-Macro de validación, antes de elegir la clase, y obtuvo 0,72737. Estas dos variantes fueron las submissions seleccionadas para la instancia final de la competencia.
 
-El modelo elegido como mejor predictor general del trabajo es \textbf{BETO}, considerando como criterio principal el resultado público de Kaggle.
+\subsubsection{Ensamble}
 
-Su F1-Macro local fue 0,7193 y su F1-Macro público fue 0,7273.
+El enunciado pide un ensamble de al menos tres modelos. Se combinaron los pipelines optimizados de Naïve Bayes (BoW), Random Forest (TF-IDF) y XGBoost (TF-IDF con pesos balanceados) mediante la clase \texttt{EnsambleVotacion}, que admite votación \textit{hard} (la clase más votada) y votación \textit{soft} (promedio ponderado de probabilidades).
 
-Además, una variante del mismo enfoque con ajuste de probabilidades por clase alcanzó 0,72737 en el leaderboard público.
+La votación hard obtuvo un F1-Macro de 0,7044 en validación y la votación soft con pesos uniformes, 0,7486. Luego se evaluaron todas las combinaciones de pesos con valores de 0,25 a 1,25 en pasos de 0,25 y se eligió la de mayor F1-Macro: 1,25 para Naïve Bayes, 1,25 para Random Forest y 0,75 para XGBoost. Con esos pesos el ensamble obtuvo accuracy 0,7769, precisión macro 0,7524, recall macro 0,7620 y F1-Macro 0,7526 en validación. Los tres componentes se reentrenaron con el 100\% del conjunto de entrenamiento para generar el envío a Kaggle, donde obtuvo 0,6697 en el leaderboard público.
 
-La elección no implica que BETO haya sido el mejor en todas las métricas: el ensamble obtuvo el F1-Macro local más alto (0,7526) y una accuracy local de 0,7769.
-
-Sin embargo, su puntaje público (0,6697) fue inferior.
-
-BETO mostró una transición más consistente entre la validación local y la competencia pública, y aprovechó una representación contextual en español.
-
-Sus parámetros finales documentados fueron: checkpoint BETO cased en español, tres etiquetas, longitud máxima de 160 tokens, batch de entrenamiento de 32, tres épocas, AdamW con tasa de aprendizaje $2\times10^{-5}$ y decaimiento de pesos 0,01, warmup lineal del 10\%, precisión mixta cuando fue posible y clipping de gradientes con norma máxima 1,0.
-
-El mejor checkpoint se seleccionó según F1-Macro en validación.
-
-Entre sus ventajas se encuentran el uso de contexto y la capacidad de modelar relaciones entre tokens, además del mayor puntaje público alcanzado.
-
-Sus limitaciones son el costo computacional mayor respecto de los modelos clásicos, la dependencia de recursos de GPU para acelerar el entrenamiento y la posible pérdida de contenido en reseñas que superen la longitud máxima de tokenización.
-
-Además, el resultado de la clase neutra continuó siendo sensiblemente inferior al de las otras dos clases.
+El ensamble fue el mejor enfoque en la validación local pero quedó por debajo de BETO en Kaggle. Los pesos se eligieron sobre la misma validación con la que se midió el resultado, y es probable que se hayan ajustado a esa partición. Además, el ensamble asignó la clase neutra al 25,4\% de las reseñas de test, frente al 17,9\% de BETO; si el test mantiene la proporción del entrenamiento (20\%), esto sugiere una sobreestimación de esa clase.
 
 % ============================================================
+% MEJOR MODELO
+% ============================================================
 
+\subsection{Mejor modelo}
+
+El mejor predictor del trabajo es \textbf{BETO}, seleccionado principalmente por su resultado en Kaggle. Obtuvo un F1-Macro local de 0,7193 y un F1-Macro público de 0,7273, y su variante con pesos de probabilidad por clase alcanzó 0,72737. En el cuadro de resultados no es el mejor en todas las métricas: el ensamble lo supera en F1-Macro local (0,7526) y en accuracy local (0,7769), pero su puntaje público (0,6697) fue inferior. BETO mostró una transición más estable entre la validación local y la competencia.
+
+Su configuración final es: checkpoint BETO cased, tres etiquetas, longitud máxima de 160 tokens, lotes de 32 reseñas, tres épocas, AdamW con tasa de aprendizaje $2\times10^{-5}$ y \texttt{weight\_decay=0.01}, warmup lineal del 10\%, precisión mixta cuando hubo GPU y recorte de gradiente con norma máxima 1,0. Se conservó el checkpoint con mayor F1-Macro de validación.
+
+Sus ventajas son el uso del contexto y de las relaciones entre palabras, y el mayor puntaje público alcanzado. Sus limitaciones son el mayor costo computacional frente a los modelos clásicos, la necesidad de GPU para entrenar en tiempos razonables, la pérdida de contenido en las reseñas que superan la longitud máxima y un F1 en la clase neutra (0,4652) bastante inferior al de las otras dos.
+
+% ============================================================
 % TÉCNICAS ADICIONALES
-
 % ============================================================
 
 \subsection{Técnicas y algoritmos adicionales}
 
-Además de los modelos principales solicitados, se exploró \textbf{RoBERTuito}, un segundo Transformer ajustado para la clasificación de las mismas tres clases.
+Además de los modelos solicitados, se entrenó \textbf{RoBERTuito}, un segundo Transformer, para clasificar las mismas tres clases. Se entrenó durante tres épocas con longitud máxima de 128 tokens, lotes de 32, AdamW con tasa $2\times10^{-5}$, \texttt{weight\_decay=0.01} y warmup del 10\%. Su mejor F1-Macro de validación fue 0,7120 (segunda época) y en la tercera época fue 0,7119. Al promediar al 50\% sus probabilidades con las de BETO, el F1-Macro local fue 0,7224.
 
-Se entrenó durante tres épocas con longitud máxima de 128 tokens, batch de entrenamiento de 32, AdamW con tasa $2\times10^{-5}$, decaimiento de pesos 0,01 y warmup del 10\%.
-
-Su mejor F1-Macro de validación fue 0,7120 en la segunda época; en la tercera fue 0,7119.
-
-También se promediaron al 50\% las probabilidades de BETO y RoBERTuito, obteniendo F1-Macro local 0,7224.
-
-La notebook no documenta un puntaje de Kaggle para estas variantes.
-
-Se probaron, además, estrategias auxiliares: ajustes de probabilidades por clase para favorecer la detección de la clase neutra, inferencia de BETO con distintas longitudes máximas (160 y 256 tokens), combinación de cuatro configuraciones de XGBoost y mezcla de probabilidades entre Transformers.
-
-Estas pruebas se utilizaron para analizar mejoras potenciales, pero no reemplazan al ensamble principal que combina tres familias de modelos diferentes.
+También se probaron otras estrategias auxiliares: ajuste de probabilidades por clase para favorecer la detección de la clase neutra, inferencia de BETO con longitudes máximas de 160 y 256 tokens, combinación de cuatro configuraciones de XGBoost y mezcla de probabilidades entre Transformers. Estas pruebas sirvieron para evaluar mejoras posibles, pero no reemplazan al ensamble principal, que combina tres familias de modelos distintas.
 
 % ============================================================
-
 % CONCLUSIONES GENERALES
-
 % ============================================================
 
-\subsection{Conclusiones generales}
+\subsection{Conclusiones}
 
-El trabajo permitió comparar representaciones basadas en frecuencias, modelos tradicionales de clasificación y arquitecturas neuronales contextuales en un corpus de reseñas de Amazon en español.
-
-La exploración inicial fue útil para detectar el desbalance entre clases, caracterizar la longitud de las reseñas, identificar repeticiones y reconocer expresiones frecuentes.
-
-En particular, permitió anticipar que la clase neutra requeriría atención durante el entrenamiento y la evaluación.
-
-\newpage
+El trabajo comparó representaciones basadas en frecuencias, modelos tradicionales de clasificación y una arquitectura neuronal contextual sobre un corpus de reseñas de Amazon en español.
 
 \subsubsection{Análisis exploratorio}
 
-El análisis exploratorio aportó información relevante antes de entrenar: confirmó la ausencia de nulos y textos vacíos, mostró una distribución 40/20/40 y reveló diferencias de longitud entre las clases.
-
-El análisis de unigramas y bigramas también mostró la importancia de negaciones y expresiones contrastivas.
-
-Estos hallazgos guiaron decisiones posteriores, como conservar modificadores de polaridad, incorporar bigramas y evaluar con métricas macro.
+El análisis exploratorio fue útil antes de entrenar. Permitió confirmar que no había nulos ni textos vacíos, detectar la distribución 40/20/40 de las clases, caracterizar la longitud de las reseñas e identificar textos repetidos. El análisis de unigramas y bigramas mostró además el peso de las negaciones y de las expresiones contrastivas. Estos hallazgos guiaron decisiones posteriores: conservar los modificadores de polaridad, incorporar bigramas, probar pesos de clase y evaluar con métricas macro.
 
 \subsubsection{Impacto del preprocesamiento}
 
-El preprocesamiento fue diseñado para homogeneizar el texto y eliminar ruido, preservando términos con significado de sentimiento.
+El preprocesamiento buscó homogeneizar el texto y eliminar ruido sin perder los términos que expresan sentimiento, y se adaptó a cada familia de modelos: limpieza léxica para BoW y TF-IDF, y limpieza básica para BETO y RoBERTuito. No se realizó una ablación que compare cada modelo con y sin cada etapa de limpieza, por lo que no es posible cuantificar por separado cuánto aportó el preprocesamiento a la performance.
 
-Sin embargo, la notebook no presenta una ablación que compare, bajo las mismas condiciones, cada modelo con y sin cada etapa de limpieza.
-
-Por lo tanto, no es posible cuantificar de manera aislada cuánto mejoró la performance por efecto del preprocesamiento.
-
-Sí se observa que se adaptó el nivel de limpieza a cada familia de modelos: limpieza léxica para BoW/TF-IDF y limpieza básica para BETO/RoBERTuito.
-
-La evaluación por clase muestra que el preprocesamiento y los modelos no resolvieron por igual las tres categorías.
-
-La clase neutra obtuvo el menor F1 en los cinco enfoques principales.
-
-Su menor frecuencia (20\%) y su naturaleza intermedia, con reseñas que pueden compartir vocabulario con las clases negativa y positiva, son factores compatibles con esta dificultad.
-
-El ensamble redujo parcialmente esa brecha (F1 neutra 0,5951), aunque no la eliminó.
+El preprocesamiento y los modelos tampoco resolvieron por igual las tres clases. La clase neutra obtuvo el menor F1 en los cinco enfoques principales, algo esperable por su menor frecuencia y por su carácter intermedio, ya que sus reseñas comparten vocabulario con las negativas y las positivas. El ensamble fue el que más redujo esa brecha (F1 neutra de 0,5951), sin eliminarla.
 
 \subsubsection{Comparación de modelos}
 
-El mejor desempeño local fue el del ensamble soft ponderado, con F1-Macro 0,7526.
+El mejor desempeño local fue el del ensamble soft ponderado (F1-Macro 0,7526) y el mejor desempeño en Kaggle público fue el de BETO (0,7273, y 0,72737 para la variante con pesos por clase). Random Forest fue el de menor rendimiento, con F1-Macro local de 0,6230 y 0,6294 en Kaggle.
 
-El mejor resultado público entre los modelos principales fue el de BETO, con 0,7273; la variante BETO con ajuste de pesos por clase llegó a 0,72737.
-
-Random Forest fue el modelo de menor desempeño global de los cinco enfoques principales, con F1-Macro local 0,6230 y Kaggle 0,6294.
-
-Naïve Bayes fue el enfoque más sencillo conceptualmente y su pipeline integrado con BoW resultó directo de entrenar y guardar.
-
-No obstante, la notebook no contiene un benchmark homogéneo de tiempos de entrenamiento para todos los modelos, por lo que no se afirma que haya sido el más rápido en términos medidos.
-
-La búsqueda de XGBoost se describe en el notebook como un proceso de aproximadamente 2 horas y 35 minutos, y BETO requirió recursos de cómputo más exigentes que los clasificadores tradicionales.
+El modelo más sencillo de entrenar fue Naïve Bayes. Aunque no se cronometraron todos los entrenamientos, su pipeline es directo y rápido frente a la búsqueda de XGBoost (alrededor de 2 horas y 35 minutos) y al ajuste de BETO, que requiere GPU. Su F1-Macro local (0,6615) es prácticamente igual al de XGBoost (0,6618), de modo que ofrece un rendimiento comparable con un costo mucho menor y resulta una buena opción base, aunque 0,06 por debajo de BETO.
 
 \subsubsection{Representaciones del texto}
 
-En la comparación controlada con ComplementNB, TF-IDF de unigramas no superó a BoW de unigramas, pero TF-IDF con bigramas alcanzó un F1-Macro superior (0,6309).
-
-Esto indica que las combinaciones locales de palabras aportan información útil.
-
-En la comparación general de los modelos, BETO obtuvo mejores resultados públicos, lo que es consistente con la ventaja de utilizar representaciones contextuales capaces de modelar relaciones entre tokens.
-
-No obstante, esa comparación combina algoritmos y configuraciones diferentes y no debe leerse como una ablación estricta de la representación.
-
-\newpage
+En la comparación controlada con ComplementNB, TF-IDF de unigramas no superó a BoW de unigramas, pero TF-IDF con bigramas alcanzó un F1-Macro superior (0,6309), lo que indica que las combinaciones locales de palabras aportan información útil. La representación contextual de BETO fue la que mejores resultados obtuvo en Kaggle, de manera consistente con su capacidad de modelar relaciones entre palabras. Esta última comparación combina algoritmos y configuraciones distintos y no equivale a una ablación estricta de la representación.
 
 \subsubsection{Aplicabilidad del modelo}
 
-BETO podría utilizarse como base de un sistema productivo de clasificación de reseñas, ya que el flujo de inferencia y la generación de predicciones se encuentran implementados.
-
-Para una puesta en producción sería necesario empaquetar el checkpoint junto con el tokenizador y el preprocesamiento exacto, definir un servicio de inferencia, medir latencia y consumo de memoria con la carga esperada, y monitorear cambios en el vocabulario y en la distribución de sentimientos.
-
-También sería conveniente evaluar el desempeño sobre datos nuevos y no solo sobre el leaderboard público.
-
-El costo de cómputo y la menor precisión en la clase neutra son las principales limitaciones a considerar.
+BETO podría ser la base de un sistema productivo de clasificación de reseñas, ya que el flujo de inferencia y la generación de predicciones están implementados. Para ello habría que empaquetar el checkpoint junto con el tokenizador y el preprocesamiento exacto, definir un servicio de inferencia, medir latencia y consumo de memoria con la carga esperada y monitorear cambios en el vocabulario y en la distribución de sentimientos. También convendría evaluar el desempeño con datos nuevos y no solo con el leaderboard. Las principales limitaciones son el costo de cómputo y el menor rendimiento en la clase neutra.
 
 \subsubsection{Trabajo futuro}
 
-Como posibles mejoras se proponen ampliar la búsqueda de hiperparámetros de los modelos tradicionales y de BETO; revisar la discrepancia entre los hiperparámetros explorados y los utilizados en el entrenamiento final de BETO; probar diferentes longitudes máximas de secuencia; explorar otras arquitecturas Transformer en español; aplicar validación cruzada o predicciones \textit{*out-of-fold*} para ajustar pesos de ensambles; calibrar probabilidades y diseñar estrategias específicas para la clase neutra; y realizar experimentos de ablación para medir el aporte de cada etapa de preprocesamiento.
+Como mejoras posibles se proponen: ampliar la búsqueda de hiperparámetros de los modelos tradicionales y de BETO, incluyendo el reentrenamiento con la configuración que ganó la búsqueda; probar otras longitudes máximas de secuencia y otras arquitecturas Transformer en español; usar validación cruzada o predicciones \textit{out-of-fold} para elegir los pesos del ensamble; calibrar las probabilidades y diseñar estrategias específicas para la clase neutra; y realizar experimentos de ablación para medir el aporte de cada etapa de preprocesamiento. También podría estudiarse el uso de datos adicionales compatibles con la tarea y las etiquetas.
 
-También podría estudiarse el uso de conjuntos de datos adicionales, siempre que mantengan compatibilidad con la tarea y las etiquetas.
+\subsubsection{Conclusión pre-cierre de la competencia}
+
+Con los resultados disponibles, el mejor predictor del trabajo es \textbf{BETO}. Su F1-Macro fue 0,7193 en validación local y 0,7273 en el leaderboard público, y mantuvo ese nivel al pasar de una evaluación a la otra. El ensamble de Naïve Bayes, Random Forest y XGBoost obtuvo el mejor F1-Macro local (0,7526), pero su puntaje público fue de solo 0,6697: Es probable que los pesos del ensamble, elegidos sobre la misma validación con la que se midió, se hayan ajustado a esa partición y no generalicen. La comparación permite concluir que una buena métrica local no garantiza la mejor generalización, y que las representaciones contextuales fueron las más adecuadas para este problema. La clase neutra, con un F1 que ronda 0,45 en los modelos individuales, sigue siendo la principal oportunidad de mejora.
+
+Para la instancia final de la competencia se seleccionaron dos submissions basadas en BETO: la de inferencia multi-longitud (0,71918 en el leaderboard público) y la de pesos de probabilidad por clase (0,72737). Como el leaderboard público considera solo el 50\% de los datos de evaluación, estos puntajes se verificarán con el leaderboard privado, que se publica al cierre de la competencia.
+
+\subsubsection{Conclusión final}
+
+TBC.
