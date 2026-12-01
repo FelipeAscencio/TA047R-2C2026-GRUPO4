@@ -15,7 +15,7 @@ El trabajo consiste en construir modelos que clasifiquen el sentimiento de rese�
 
 El conjunto de entrenamiento tiene \textbf{51.000 registros y tres columnas}: \texttt{id} (identificador), \texttt{text} (texto original de la reseña) y \texttt{label} (etiqueta de sentimiento). El conjunto de test de Kaggle tiene \textbf{8.500 registros y dos columnas}, \texttt{id} y \texttt{text}, ya que la etiqueta solo se conoce en entrenamiento. Ninguno de los dos conjuntos contiene valores nulos ni textos vacíos.
 
-En la exploración inicial se detectaron 238 textos repetidos dentro del conjunto de entrenamiento (0,47\%), 20 dentro del de test (0,24\%) y 42 textos presentes en ambos. No hay filas completas duplicadas. No hay filas completas duplicadas, y los duplicados de texto no se eliminaron.
+En la exploración inicial se detectaron 238 textos repetidos dentro del conjunto de entrenamiento (0,47\%), 20 dentro del de test (0,24\%) y 42 textos presentes en ambos. No hay filas completas duplicadas, y los duplicados de texto no se eliminaron.
 
 Se exploraron dos representaciones léxicas del texto, \textit{Bag of Words} (BoW, con \texttt{CountVectorizer}) y TF-IDF (con \texttt{TfidfVectorizer}), y sobre ellas se entrenaron Naïve Bayes, Random Forest y XGBoost. Como alternativa neuronal se realizó el \textit{fine-tuning} del Transformer BETO con PyTorch. Además, se construyó un ensamble de votación que combina Naïve Bayes, Random Forest y XGBoost. Como experimento adicional se entrenó RoBERTuito y se evaluó una mezcla de sus probabilidades con las de BETO.
 
@@ -123,7 +123,7 @@ Los resultados indican que agregar bigramas mejoró a los modelos tradicionales 
 
 \subsection{Cuadro de resultados}
 
-La tabla~\ref{tab:resultados-modelos} presenta las métricas sobre el 20\% de validación estratificada, que cumple el rol de conjunto de test local. Se informan F1-Macro, precisión macro, recall macro y accuracy; esta última corresponde a la ''Métrica X'' del cuadro solicitado, por ser la métrica adicional registrada para todos los modelos. Las dos últimas columnas contienen el F1-Macro informado por Kaggle. Según el enunciado, el leaderboard público se calcula con el 50\% de las respuestas y el 50\% restante se reserva para el leaderboard privado, que se revela al cierre de la competencia (30/11/2026, 23:59).
+La tabla~\ref{tab:resultados-modelos} presenta las métricas sobre el 20\% de validación estratificada, que cumple el rol de conjunto de test local. Se informan F1-Macro, precisión macro, recall macro y accuracy; esta última corresponde a la ''Métrica X'' del cuadro solicitado, por ser la métrica adicional registrada para todos los modelos. Las dos últimas columnas contienen el F1-Macro informado por Kaggle. Según el enunciado, el leaderboard público se calculó con el 50\% de las respuestas y el 50\% restante se reservó para el leaderboard privado, que se reveló al cierre de la competencia (30/11/2026, 23:59).
 
 \begin{table}[H]
 \centering
@@ -133,22 +133,22 @@ La tabla~\ref{tab:resultados-modelos} presenta las métricas sobre el 20\% de va
 \hline
 \textbf{Modelo} & \textbf{F1-Macro local} & \textbf{Precision macro} & \textbf{Recall macro} & \textbf{Accuracy} & \textbf{Kaggle público} & \textbf{Kaggle privado} \\
 \hline
-Naïve Bayes & 0,6615 & 0,6657 & 0,6643 & 0,6959 & 0,6615 & -- \\
+Naïve Bayes & 0,6615 & 0,6657 & 0,6643 & 0,6959 & 0,66153 & 0,66208 \\
 \hline
-Random Forest & 0,6230 & 0,6242 & 0,6245 & 0,6596 & 0,6294 & -- \\
+Random Forest & 0,6230 & 0,6242 & 0,6245 & 0,6596 & 0,62944 & 0,64642 \\
 \hline
-XGBoost & 0,6618 & 0,6664 & 0,6658 & 0,6928 & 0,6682 & -- \\
+XGBoost & 0,6618 & 0,6664 & 0,6658 & 0,6928 & 0,66824 & 0,66166 \\
 \hline
-Red neuronal (BETO) & 0,7193 & 0,7204 & 0,7187 & 0,7727 & 0,7273 & -- \\
+Red neuronal (BETO) & 0,7193 & 0,7204 & 0,7187 & 0,7727 & 0,72737 & 0,72001 \\
 \hline
-Ensamble & 0,7526 & 0,7524 & 0,7620 & 0,7769 & 0,6697 & -- \\
+Ensamble & 0,7526 & 0,7524 & 0,7620 & 0,7769 & 0,66975 & 0,66825 \\
 \hline
 \end{tabular}
-\caption{Comparación de los modelos. Las métricas locales corresponden a la validación estratificada; Kaggle informa el F1-Macro sobre la parte pública y la parte privada del conjunto de evaluación.}
+\caption{Comparación de los modelos. Las métricas locales corresponden a la validación estratificada; Kaggle informa el F1-Macro sobre la parte pública y la parte privada del conjunto de evaluación. El puntaje de Kaggle de BETO corresponde a la submission con ajuste de pesos de probabilidad por clase.}
 \label{tab:resultados-modelos}
 \end{table}
 
-El ensamble obtuvo el mejor F1-Macro local (0,7526), mientras que BETO obtuvo el mayor puntaje público de Kaggle (0,7273). El resultado más alto en validación local no se trasladó al leaderboard público, por lo que la selección del mejor predictor se basó principalmente en el desempeño en Kaggle.
+El ensamble obtuvo el mejor F1-Macro local (0,7526), mientras que BETO obtuvo el mayor puntaje en Kaggle, tanto público (0,72737) como privado (0,72001). El resultado más alto en validación local no se trasladó a ninguno de los dos leaderboards, por lo que la selección del mejor predictor se basó en el desempeño en Kaggle. El orden general se mantuvo entre ambos: BETO y el ensamble ocuparon los dos primeros lugares y Random Forest el último, mientras que Naïve Bayes y XGBoost intercambiaron posiciones con una diferencia de 0,0004 en el privado.
 
 La tabla~\ref{tab:f1-por-clase} detalla el F1 por clase en validación, para analizar si los modelos clasifican las tres categorías con un rendimiento similar.
 
@@ -174,7 +174,7 @@ Ensamble & 0,8092 & 0,5951 & 0,8534 \\
 \label{tab:f1-por-clase}
 \end{table}
 
-\textbf{Modelo seleccionado:} Se selecciona \textbf{BETO} como mejor predictor del trabajo: obtuvo el mayor puntaje público entre los modelos principales y mantuvo un resultado local alto. El ensamble es el mejor modelo según la validación local, pero no según Kaggle.
+\textbf{Modelo seleccionado:} Se selecciona \textbf{BETO} como mejor predictor del trabajo: obtuvo el mayor puntaje entre los modelos principales en ambos leaderboards de Kaggle (0,72737 en el público y 0,72001 en el privado) y mantuvo un resultado local alto. El ensamble es el mejor modelo según la validación local, pero no según Kaggle.
 
 % ============================================================
 % DESCRIPCIÓN DE MODELOS
@@ -206,31 +206,29 @@ La optimización combinó \texttt{RandomizedSearchCV} (12 configuraciones, tres 
 
 En validación obtuvo accuracy 0,6928, precisión macro 0,6664, recall macro 0,6658 y F1-Macro 0,6618, y en Kaggle público 0,6682. El F1 de la clase neutra fue 0,4535. La diferencia entre el F1-Macro de entrenamiento (0,7400) y el de validación indica un sobreajuste moderado.
 
-También se probaron multiplicadores de probabilidad por clase y la mezcla de cuatro configuraciones de XGBoost. Los pesos por clase elevaron el F1 local a 0,6637, pero al ajustarlos en una mitad de la validación y medirlos en la otra, la ganancia estimada fue de $-0{,}0021$. Por eso ese incremento no se considera una mejora que generalice.
-
 \subsubsection{Red neuronal: BETO}
 
 La red neuronal se implementó con PyTorch a partir del modelo preentrenado \textbf{BETO} (\texttt{dccuchile/}\allowbreak\texttt{bert-base-spanish-wwm-cased}), un BERT-Base entrenado con texto en español. Se cargó con \texttt{AutoModelForSequenceClassification} con \texttt{num\_labels=3}, que devuelve una instancia de \texttt{BertForSequenceClassification}, y se realizó \textit{fine-tuning} de todos sus parámetros. No se programó una red desde cero ni se definieron capas propias con \texttt{torch.nn}.
 
 \textbf{Arquitectura:} El modelo consta de una capa de embeddings con dimensión oculta de 768 y \textbf{12 bloques Transformer encoder}. Cada bloque tiene atención multi-cabeza con \textbf{12 cabezas} y una red feed-forward interna de dimensión \textbf{3072} con activación GELU. Los dropouts de la capa oculta y de la atención son de 0,1. El vocabulario tiene 31.002 tokens y el modelo admite hasta 512 posiciones; en este trabajo las reseñas se truncaron o completaron con padding hasta 160 tokens. Sobre la representación agregada de la secuencia, la cabeza de clasificación produce \textbf{tres logits}, uno por clase, y la función de pérdida es la entropía cruzada. La cabeza se inicializa para esta tarea y se entrena junto con el encoder; no se agregaron capas ocultas adicionales.
 
-\textbf{Justificación:} Se eligió un Transformer preentrenado en español porque puede modelar relaciones entre palabras, el orden de la secuencia, las negaciones y los matices que las representaciones basadas en frecuencias pierden, como en ''no es malo, pero esperaba otra cosa'', típica de la clase neutra. Con 51.000 reseñas, partir de un modelo preentrenado resulta más adecuado que entrenar una red desde cero.
+\textbf{Justificación:} Se eligió un Transformer preentrenado en español porque puede modelar relaciones entre palabras, el orden de la secuencia, las negaciones y los matices que las representaciones basadas en frecuencias pierden, como en ''no es malo, pero esperaba otra cosa'', típica de la clase neutra. Con 51.000 reseñas, partir de un modelo preentrenado resulta lo más adecuado.
 
 \textbf{Entrenamiento:} La entrada es \texttt{texto\_limpio\_basico}, tokenizado con el tokenizador de BETO (\texttt{MAX\_LEN=160}), con lotes de 32 reseñas en entrenamiento y 64 en validación y test. La partición es la misma 80/20 estratificada con semilla 42. Se entrenó durante tres épocas con AdamW (tasa de aprendizaje $2\times10^{-5}$, \texttt{weight\_decay=0.01}), warmup lineal del 10\% de los pasos, precisión mixta FP16 cuando hubo GPU y recorte de gradiente con norma máxima 1,0. Al final de cada época se evaluó en validación y se conservó el checkpoint con mayor F1-Macro. No se usó \textit{early stopping}.
 
-El F1-Macro de validación fue 0,7137, 0,7205 y 0,7176 en las épocas 1, 2 y 3, y la pérdida de validación aumentó en la tercera época (de 0,5397 a 0,5947) mientras la de entrenamiento seguía bajando, señal de comienzo de sobreajuste. Se conservó el checkpoint de la segunda época. La evaluación consolidada posterior, que es la incorporada a la tabla comparativa, dio F1-Macro 0,7193, accuracy 0,7727, precisión macro 0,7204 y recall macro 0,7187, con F1 por clase de 0,8272 (negativa), 0,4652 (neutra) y 0,8655 (positiva). En Kaggle público obtuvo 0,7273.
+El F1-Macro de validación fue 0,7137, 0,7205 y 0,7176 en las épocas 1, 2 y 3, y la pérdida de validación aumentó en la tercera época (de 0,5397 a 0,5947) mientras la de entrenamiento seguía bajando, señal de comienzo de sobreajuste. Se conservó el checkpoint de la segunda época. La evaluación consolidada posterior, que es la incorporada a la tabla comparativa, dio F1-Macro 0,7193, accuracy 0,7727, precisión macro 0,7204 y recall macro 0,7187, con F1 por clase de 0,8272 (negativa), 0,4652 (neutra) y 0,8655 (positiva). Sin ajustes posteriores, la submission de este modelo obtuvo 0,71912 en el leaderboard público y 0,71474 en el privado.
 
 \textbf{Búsqueda de hiperparámetros:} Antes del entrenamiento final se evaluaron tres combinaciones de tasa de aprendizaje, \texttt{weight\_decay} y proporción de warmup sobre una muestra estratificada del 20\% del entrenamiento y dos épocas. Los F1-Macro fueron 0,6944 ($2\times10^{-5}$, 0,01, 10\%), 0,6976 ($3\times10^{-5}$, 0,01, 10\%) y 0,7012 ($5\times10^{-5}$, 0,05, 6\%). El entrenamiento final se ejecutó con la primera configuración, la más conservadora y habitual para el ajuste fino de BERT, y no se reentrenó con la que resultó mejor en la búsqueda. Por lo tanto, las métricas informadas corresponden a la configuración efectivamente utilizada. Probar la configuración ganadora de la búsqueda queda como mejora posible.
 
 \newpage
 
-\textbf{Variantes de inferencia:} Sobre el modelo entrenado se probaron dos estrategias de predicción. La primera promedia las probabilidades obtenidas con longitudes máximas de 160 y 256 tokens (inferencia multi-longitud) y obtuvo 0,71918 en Kaggle público. La segunda multiplica las probabilidades de cada clase por un peso, optimizado con el F1-Macro de validación, antes de elegir la clase, y obtuvo 0,72737. Estas dos variantes fueron las submissions seleccionadas para la instancia final de la competencia.
+\textbf{Variantes de inferencia:} Sobre el modelo entrenado se probaron dos estrategias de predicción. La primera promedia las probabilidades obtenidas con longitudes máximas de 160 y 256 tokens (inferencia multi-longitud) y obtuvo 0,71918 en el leaderboard público y 0,71140 en el privado. La segunda multiplica las probabilidades de cada clase por un peso, optimizado con el F1-Macro de validación, antes de elegir la clase, y obtuvo 0,72737 en el público y 0,72001 en el privado. Estas dos variantes fueron las submissions seleccionadas para la instancia final de la competencia.
 
 \subsubsection{Ensamble}
 
 El enunciado pide un ensamble de al menos tres modelos. Se combinaron los pipelines optimizados de Naïve Bayes (BoW), Random Forest (TF-IDF) y XGBoost (TF-IDF con pesos balanceados) mediante la clase \texttt{EnsambleVotacion}, que admite votación \textit{hard} (la clase más votada) y votación \textit{soft} (promedio ponderado de probabilidades).
 
-La votación hard obtuvo un F1-Macro de 0,7044 en validación y la votación soft con pesos uniformes, 0,7486. Luego se evaluaron todas las combinaciones de pesos con valores de 0,25 a 1,25 en pasos de 0,25 y se eligió la de mayor F1-Macro: 1,25 para Naïve Bayes, 1,25 para Random Forest y 0,75 para XGBoost. Con esos pesos el ensamble obtuvo accuracy 0,7769, precisión macro 0,7524, recall macro 0,7620 y F1-Macro 0,7526 en validación. Los tres componentes se reentrenaron con el 100\% del conjunto de entrenamiento para generar el envío a Kaggle, donde obtuvo 0,6697 en el leaderboard público.
+La votación hard obtuvo un F1-Macro de 0,7044 en validación y la votación soft con pesos uniformes, 0,7486. Luego se evaluaron todas las combinaciones de pesos con valores de 0,25 a 1,25 en pasos de 0,25 y se eligió la de mayor F1-Macro: 1,25 para Naïve Bayes, 1,25 para Random Forest y 0,75 para XGBoost. Con esos pesos el ensamble obtuvo accuracy 0,7769, precisión macro 0,7524, recall macro 0,7620 y F1-Macro 0,7526 en validación. Los tres componentes se reentrenaron con el 100\% del conjunto de entrenamiento para generar el envío a Kaggle, donde obtuvo 0,66975 en el leaderboard público y 0,66825 en el privado.
 
 El ensamble fue el mejor enfoque en la validación local pero quedó por debajo de BETO en Kaggle. Los pesos se eligieron sobre la misma validación con la que se midió el resultado, y es probable que se hayan ajustado a esa partición. Además, el ensamble asignó la clase neutra al 25,4\% de las reseñas de test, frente al 17,9\% de BETO; si el test mantiene la proporción del entrenamiento (20\%), esto sugiere una sobreestimación de esa clase.
 
@@ -240,7 +238,7 @@ El ensamble fue el mejor enfoque en la validación local pero quedó por debajo 
 
 \subsection{Mejor modelo}
 
-El mejor predictor del trabajo es \textbf{BETO}, seleccionado principalmente por su resultado en Kaggle. Obtuvo un F1-Macro local de 0,7193 y un F1-Macro público de 0,7273, y su variante con pesos de probabilidad por clase alcanzó 0,72737. En el cuadro de resultados no es el mejor en todas las métricas: el ensamble lo supera en F1-Macro local (0,7526) y en accuracy local (0,7769), pero su puntaje público (0,6697) fue inferior. BETO mostró una transición más estable entre la validación local y la competencia.
+El mejor predictor del trabajo es \textbf{BETO}, seleccionado por su resultado en Kaggle. Obtuvo un F1-Macro local de 0,7193 y, en su variante con pesos de probabilidad por clase, 0,72737 en el leaderboard público y 0,72001 en el privado, el mayor puntaje de todas las submissions del equipo. En el cuadro de resultados no es el mejor en todas las métricas: el ensamble lo supera en F1-Macro local (0,7526) y en accuracy local (0,7769), pero sus puntajes en Kaggle (0,66975 público y 0,66825 privado) fueron inferiores. BETO mostró una transición más estable entre la validación local y la competencia.
 
 Su configuración final es: checkpoint BETO cased, tres etiquetas, longitud máxima de 160 tokens, lotes de 32 reseñas, tres épocas, AdamW con tasa de aprendizaje $2\times10^{-5}$ y \texttt{weight\_decay=0.01}, warmup lineal del 10\%, precisión mixta cuando hubo GPU y recorte de gradiente con norma máxima 1,0. Se conservó el checkpoint con mayor F1-Macro de validación.
 
@@ -252,7 +250,9 @@ Sus ventajas son el uso del contexto y de las relaciones entre palabras, y el ma
 
 \subsection{Técnicas y algoritmos adicionales}
 
-Además de los modelos solicitados, se entrenó \textbf{RoBERTuito}, un segundo Transformer, para clasificar las mismas tres clases. Se entrenó durante tres épocas con longitud máxima de 128 tokens, lotes de 32, AdamW con tasa $2\times10^{-5}$, \texttt{weight\_decay=0.01} y warmup del 10\%. Su mejor F1-Macro de validación fue 0,7120 (segunda época) y en la tercera época fue 0,7119. Al promediar al 50\% sus probabilidades con las de BETO, el F1-Macro local fue 0,7224.
+Además de los modelos solicitados, se entrenó \textbf{RoBERTuito}, un segundo Transformer, para clasificar las mismas tres clases. Se entrenó durante tres épocas con longitud máxima de 128 tokens, lotes de 32, AdamW con tasa $2\times10^{-5}$, \texttt{weight\_decay=0.01} y warmup del 10\%. Su mejor F1-Macro de validación fue 0,7120 (segunda época) y en la tercera época fue 0,7119. Al promediar al 50\% sus probabilidades con las de BETO, el F1-Macro local fue 0,7224; la submission de esta mezcla obtuvo 0,71840 en el leaderboard público y 0,71268 en el privado, sin superar a BETO con ajuste de pesos.
+
+\newpage
 
 También se probaron otras estrategias auxiliares: ajuste de probabilidades por clase para favorecer la detección de la clase neutra, inferencia de BETO con longitudes máximas de 160 y 256 tokens, combinación de cuatro configuraciones de XGBoost y mezcla de probabilidades entre Transformers. Estas pruebas sirvieron para evaluar mejoras posibles, pero no reemplazan al ensamble principal, que combina tres familias de modelos distintas.
 
@@ -276,7 +276,7 @@ El preprocesamiento y los modelos tampoco resolvieron por igual las tres clases.
 
 \subsubsection{Comparación de modelos}
 
-El mejor desempeño local fue el del ensamble soft ponderado (F1-Macro 0,7526) y el mejor desempeño en Kaggle público fue el de BETO (0,7273, y 0,72737 para la variante con pesos por clase). Random Forest fue el de menor rendimiento, con F1-Macro local de 0,6230 y 0,6294 en Kaggle.
+El mejor desempeño local fue el del ensamble soft ponderado (F1-Macro 0,7526) y el mejor desempeño en Kaggle fue el de BETO con pesos por clase (0,72737 en el público y 0,72001 en el privado). Random Forest fue el de menor rendimiento, con F1-Macro local de 0,6230 y, en Kaggle, 0,62944 en el público y 0,64642 en el privado.
 
 El modelo más sencillo de entrenar fue Naïve Bayes. Aunque no se cronometraron todos los entrenamientos, su pipeline es directo y rápido frente a la búsqueda de XGBoost (alrededor de 2 horas y 35 minutos) y al ajuste de BETO, que requiere GPU. Su F1-Macro local (0,6615) es prácticamente igual al de XGBoost (0,6618), de modo que ofrece un rendimiento comparable con un costo mucho menor y resulta una buena opción base, aunque 0,06 por debajo de BETO.
 
@@ -284,9 +284,11 @@ El modelo más sencillo de entrenar fue Naïve Bayes. Aunque no se cronometraron
 
 En la comparación controlada con ComplementNB, TF-IDF de unigramas no superó a BoW de unigramas, pero TF-IDF con bigramas alcanzó un F1-Macro superior (0,6309), lo que indica que las combinaciones locales de palabras aportan información útil. La representación contextual de BETO fue la que mejores resultados obtuvo en Kaggle, de manera consistente con su capacidad de modelar relaciones entre palabras. Esta última comparación combina algoritmos y configuraciones distintos y no equivale a una ablación estricta de la representación.
 
+\newpage
+
 \subsubsection{Aplicabilidad del modelo}
 
-BETO podría ser la base de un sistema productivo de clasificación de reseñas, ya que el flujo de inferencia y la generación de predicciones están implementados. Para ello habría que empaquetar el checkpoint junto con el tokenizador y el preprocesamiento exacto, definir un servicio de inferencia, medir latencia y consumo de memoria con la carga esperada y monitorear cambios en el vocabulario y en la distribución de sentimientos. También convendría evaluar el desempeño con datos nuevos y no solo con el leaderboard. Las principales limitaciones son el costo de cómputo y el menor rendimiento en la clase neutra.
+BETO podría ser la base de un sistema productivo de clasificación de reseñas, ya que el flujo de inferencia y la generación de predicciones están implementados. Para ello habría que empaquetar el checkpoint junto con el tokenizador y el preprocesamiento exacto, definir un servicio de inferencia, medir latencia y consumo de memoria con la carga esperada y monitorear cambios en el vocabulario y en la distribución de sentimientos. También convendría evaluar el desempeño con datos nuevos. Las principales limitaciones son el costo de cómputo y el menor rendimiento en la clase neutra.
 
 \subsubsection{Trabajo futuro}
 
@@ -294,10 +296,14 @@ Como mejoras posibles se proponen: ampliar la búsqueda de hiperparámetros de l
 
 \subsubsection{Conclusión pre-cierre de la competencia}
 
-Con los resultados disponibles, el mejor predictor del trabajo es \textbf{BETO}. Su F1-Macro fue 0,7193 en validación local y 0,7273 en el leaderboard público, y mantuvo ese nivel al pasar de una evaluación a la otra. El ensamble de Naïve Bayes, Random Forest y XGBoost obtuvo el mejor F1-Macro local (0,7526), pero su puntaje público fue de solo 0,6697: Es probable que los pesos del ensamble, elegidos sobre la misma validación con la que se midió, se hayan ajustado a esa partición y no generalicen. La comparación permite concluir que una buena métrica local no garantiza la mejor generalización, y que las representaciones contextuales fueron las más adecuadas para este problema. La clase neutra, con un F1 que ronda 0,45 en los modelos individuales, sigue siendo la principal oportunidad de mejora.
+Con los resultados del leaderboard público, el mejor predictor del trabajo es \textbf{BETO}. Su F1-Macro fue 0,7193 en validación local y 0,72737 en el leaderboard público, y mantuvo ese nivel al pasar de una evaluación a la otra. El ensamble de Naïve Bayes, Random Forest y XGBoost obtuvo el mejor F1-Macro local (0,7526), pero su puntaje público fue de solo 0,66975; es probable que los pesos del ensamble, elegidos sobre la misma validación con la que se midió, se hayan ajustado a esa partición y no generalicen. La comparación permite concluir que una buena métrica local no garantiza la mejor generalización, y que las representaciones contextuales fueron las más adecuadas. La clase neutra, con un F1 que ronda 0,45 en los modelos individuales, sigue siendo la principal oportunidad de mejora.
 
 Para la instancia final de la competencia se seleccionaron dos submissions basadas en BETO: la de inferencia multi-longitud (0,71918 en el leaderboard público) y la de pesos de probabilidad por clase (0,72737). Como el leaderboard público considera solo el 50\% de los datos de evaluación, estos puntajes se verificarán con el leaderboard privado, que se publica al cierre de la competencia.
 
 \subsubsection{Conclusión final}
 
-TBC.
+Con el cierre de la competencia se confirmó la elección de \textbf{BETO} como mejor predictor del trabajo. La submission seleccionada, que corresponde a BETO con ajuste de pesos de probabilidad por clase, obtuvo un F1-Macro de 0,72001 en el leaderboard privado, el puntaje más alto de todas las submissions enviadas por el equipo y superior a los del ensamble (0,66825), Naïve Bayes (0,66208), XGBoost (0,66166) y Random Forest (0,64642). La ventaja de BETO sobre el mejor de los modelos tradicionales fue de aproximadamente 0,05 puntos.
+
+El orden de los modelos fue muy similar al del leaderboard público: BETO y el ensamble ocuparon los dos primeros lugares en ambos y Random Forest el último, mientras que Naïve Bayes y XGBoost intercambiaron posiciones con una diferencia de apenas 0,0004. Los puntajes privados de las variantes de BETO fueron entre 0,004 y 0,008 inferiores a los públicos, una variación pequeña frente a la distancia que las separa de los demás modelos, por lo que su ventaja no dependió de la partición pública del conjunto de evaluación. El ensamble, que había obtenido el mejor F1-Macro local (0,7526), alcanzó 0,66825 en el privado: una buena métrica local no garantiza una mejor generalización, y es probable que esto se deba a que sus pesos se eligieron sobre la misma validación con la que se midió.
+
+En la tabla de posiciones final, el grupo ocupó el puesto 12 con 0,72001, dos lugares por encima de la posición que tenía en el leaderboard público. Este avance respalda la decisión de selección, con la que el equipo está conforme: la submission elegida fue además la de mayor puntaje privado entre todas las enviadas. La clase neutra continúa siendo la de menor F1 y la principal oportunidad de mejora para trabajos futuros.
